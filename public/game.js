@@ -1,3 +1,4 @@
+import {enableSound,ambience,monster,stopVoice,tone} from './audio.js'
 import {personalQuestion} from './rubrics.js'
 import {reserve} from './reserve.js'
 import {shuffle,previewCount} from './topics.js'
@@ -14,36 +15,21 @@ icons.push(
 const quit=$('#quit')
 let session,previous
 const mistakes=[]
-const drones=[]
+const attackMs=3500
 quit.onclick=()=>{session.abort();clearInterval(timer);lobby()}
-let ctx,muted=false,lab,index,strikes,favor,rage,deadline,last,timer,qs,ai=false
+let lab,index,strikes,favor,rage,deadline,last,timer,qs,ai=false
 const ready=fetch('/mode',{signal:AbortSignal.timeout(5000)}).then(r=>r.text()).catch(()=> 'local').then(v=>{
  ai=v==='AI'
  $('#mode').textContent=ai?'AI 출제·채점 시 답변이 OpenAI로 전송됩니다. 오류 시 로컬 채점합니다.':'로컬 채점 · 핵심 표현과 구체성을 검사합니다.'
 })
 $('#help').onclick=()=>dialog.showModal()
-function tone(freq,duration,volume=.1,end=30,type='sine'){
- if(!ctx||muted)return
- const osc=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime
- osc.type=type;osc.frequency.value=freq;osc.frequency.exponentialRampToValueAtTime(end,t+duration)
- g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.0001,t+duration)
- osc.connect(g).connect(ctx.destination);osc.start();osc.stop(t+duration)
+function speaker(on){
+ sound.setAttribute('aria-label',on?'소리 끄기':'소리 켜기')
+ sound.innerHTML=svg('M3 9H7L12 5V19L7 15H3Z '+(!on?'M16 9L22 15M22 9L16 15':'M16 8Q20 12 16 16M19 5Q26 12 19 19'))
 }
-function audio(){
- if(!ctx){
-  ctx=new AudioContext()
-  for(const f of [48,49.2,73]){
-   const o=ctx.createOscillator(),g=ctx.createGain()
-   o.frequency.value=f;drones.push(g);g.gain.value=.035;o.connect(g).connect(ctx.destination);o.start()
-  }
- }
- muted?ctx.suspend():ctx.resume()
-}
-function speaker(){
- sound.innerHTML=svg('M3 9H7L12 5V19L7 15H3Z '+(muted||!ctx?'M16 9L22 15M22 9L16 15':'M16 8Q20 12 16 16M19 5Q26 12 19 19'))
-}
-sound.onclick=()=>{muted=ctx?!muted:false;audio();speaker()}
-speaker()
+// Unlock audio inside the click gesture, before any network awaits.
+document.addEventListener('click',event=>speaker(enableSound(sound.contains(event.target))),true)
+speaker(false)
 // Persist only topic IDs and public practice questions. Interview answers stay out of storage.
 const sessionMemory=new Map()
 function recall(key){
@@ -146,7 +132,8 @@ async function openPrep(room){
 
 function lobby(){
  mistakes.length=0
- for(const g of drones)g.gain.setTargetAtTime(.035,ctx.currentTime,.3)
+ stopVoice()
+ ambience(.48)
  quit.hidden=true
  document.body.className=''
  scene.removeAttribute('style')
@@ -164,7 +151,7 @@ async function enter(i){
  window.scrollTo(0,0)
  await ready
  session=new AbortController()
- audio();speaker();tone(110,2,.2)
+ tone(110,2,.2)
  previous=undefined;lab=i;index=strikes=favor=rage=0;qs=questions(i)
  new Image().src=backdrop(i,true)
  document.body.className='room';$('#cam').textContent='CAM 0'+(i+1)
@@ -175,7 +162,7 @@ async function enter(i){
 function mood(){
  const r=Math.min(100,rage)
  const ease=(favor/100)*(1-r/100)
- for(const g of drones)g.gain.setTargetAtTime(.035*(1-ease*.8),ctx.currentTime,.5)
+ ambience(strikes===3 ? .13 : .48*(1-ease*.65))
  document.body.style.setProperty('--rage',r/110)
  scene.style.backgroundImage='url('+backdrop(lab,r>=30)+')'
  scene.style.transform='scale('+(1+r/170)+')'
@@ -260,16 +247,23 @@ async function submit(){
   mistakes.push({index,answer,timeout,score,source,feedback,prompt:q.prompt,reference:q.reference,personal:q.personal,time:q.time})
   strikes++
   rage=Math.min(100,rage+30)
-  tone(120,1,.15,24,'sawtooth')
+  monster(strikes)
  }
  else tone(380,.5,.06,190)
  mood()
  if(strikes===3){
   quit.hidden=true
-  dialog.close();document.body.classList.add('attack')
-  scene.animate([{transform:scene.style.transform},{transform:'scale(6)'}],{duration:1000,fill:'forwards'})
-  tone(650,1.6,.18,22,'sawtooth');tone(125,1.5,.26,20,'square')
-  setTimeout(()=>finish(false),1650);return
+  dialog.close()
+  document.body.style.setProperty('--attack-time',attackMs+'ms')
+  document.body.classList.add('attack')
+  // The laugh ends at 1.5s and the jaws snap shut at 2.8s.
+  scene.animate([
+   {transform:scene.style.transform},
+   {transform:'scale(1.85)',offset:.43,easing:'ease-in'},
+   {transform:'scale(6)',offset:.8},
+   {transform:'scale(6)'}
+  ],{duration:attackMs,fill:'forwards'})
+  setTimeout(()=>finish(false),attackMs);return
  }
  main.innerHTML=`<article>${stats()}<h2>${timeout?'시간 초과 … 늦었어.':(pass?'통과':'오답')+' · '+source+' '+(q.personal?'구체성 ':'일치율 ')+score+(q.personal?'점':'%')}</h2><p>${q.personal?'평가 기준':'모범 답안'}　<span id="reference"></span></p>${pass?`<p>호감도 +${gain}${reduction?` · 분노 −${reduction}%p`:''}</p>`:''}<button class="primary">${index===5?'결과 확인':'다음 질문'}</button></article>`
  $('#reference').textContent=q.reference
@@ -305,6 +299,8 @@ function renderReview(){
 }
 
 function finish(win){
+ stopVoice()
+ ambience(.26)
  quit.hidden=true
  scene.getAnimations().forEach(a=>a.cancel())
  document.body.classList.remove('attack')
