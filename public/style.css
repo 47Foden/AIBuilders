@@ -51,3 +51,28 @@ progress{width:100%;height:6px;accent-color:#c32b21}
 @keyframes chomp{0%,50%{transform:translateY(-110%)}78%{transform:translateY(30%)}100%{transform:translateY(50%);filter:brightness(0)}}
 @media(max-width:780px){
 .rooms{grid-template-columns:1fr;gap:10px}.rooms button{padding:14px 36px 14px 68px}.rooms .row{justify-content:start}.rooms svg{position:absolute;left:16px;top:27px;width:32px}.rooms strong{margin:5px 0}.rooms b{right:12px;bottom:32px}.rooms span{font-size:12px}.hero p{font-size:13px;letter-spacing:3px;margin-bottom:3vh}.tag{font-size:10px;letter-spacing:3px}.tag:after,.tag:before{width:20px}article{padding:15px}.room main{padding-top:34svh}.room #scene{bottom:33%}.warning{letter-spacing:0;font-size:12px}small{font-size:11px}footer button{padding:10px}}
+#quit{width:auto;font:14px Arial,sans-serif;padding:0 13px}
+#quit[hidden]{display:none}
+.hero h1{font:bold clamp(42px,7.2vw,125px)/1.12 Georgia,serif;text-transform:uppercase;letter-spacing:-.055em;margin:12px 0;filter:url(#rough)}
+.hero p{margin-bottom:3vh}
+.rooms button{padding:16px 22px}
+.rooms strong{margin:10px 0 6px}
+.rooms svg{width:30px;height:30px}
+.rooms span{display:block;padding-right:20px}
+@media(max-width:950px){
+.rooms{grid-template-columns:repeat(2,1fr)}
+.rooms button{padding:14px 30px 14px 62px}
+.rooms svg{position:absolute;left:16px;top:28px}
+.rooms strong{font-size:17px;margin:4px 0}
+.rooms span{font-size:12px;padding:0}
+}
+@media(max-width:680px){
+.rooms{grid-template-columns:1fr}
+.hero h1{font-size:12vw;line-height:.94}
+.hero em{display:block}
+header,nav,header div{gap:8px}
+header{font-size:11px;letter-spacing:1px}
+#cam{padding-left:8px}
+#quit{padding:0 7px}
+nav button{height:35px;width:35px}
+}
