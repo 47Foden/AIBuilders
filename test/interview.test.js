@@ -1,7 +1,9 @@
 import {faculty,localPreview,backdrop} from '../public/preview.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {labs,questions,reaction} from '../public/questions.mjs'
+import {reserve} from '../public/reserve.js'
+import {syllabus} from '../public/topics.js'
+import {labs,questions,reaction,grade as localGrade} from '../public/questions.mjs'
 import question from '../api/question.js'
 import grade from '../api/grade.js'
 
@@ -51,18 +53,18 @@ test('follow-up generation uses prior answer and grading uses its signed rubric'
  assert.equal(inputs.length,2)
 })
 
-test('every lab has a faculty label and a rotating list of four technical questions',()=>{
+test('every lab has a faculty label and a rotating list of twelve technical questions',()=>{
  assert.equal(faculty.length,labs.length)
  for(const i of labs.keys()){
   let previous=[]
   for(let round=0;round<15;round++){
    const prompts=localPreview(i,previous)
-   assert.equal(new Set(prompts).size,4)
+   assert.equal(new Set(prompts).size,12)
    for(const p of prompts){
     assert.ok(p&&!previous.includes(p))
     assert.doesNotMatch(p,/자기소개|지원 동기|연구하고 싶/)
    }
-   previous=prompts
+   previous=[...previous,...prompts].slice(-36)
   }
  }
 })
@@ -74,19 +76,39 @@ test('AI preview returns only technical questions and rejects repeated or person
   if(saved===undefined)delete process.env.OPENAI_API_KEY
   else process.env.OPENAI_API_KEY=saved
  })
- const data={basic:'GPU란?',concept:'혼합 정밀도란?',application:'가속기를 어떻게 고를까?',advanced:'통신 비용을 줄이려면?'}
+ let override
  t.mock.method(globalThis,'fetch',async (_,opts)=>{
   const input=JSON.parse(JSON.parse(opts.body).input)
-  assert.deepEqual(input.plan.map(x=>x.level),['기초','핵심 개념','응용','심화'])
-  assert.equal(new Set(input.plan.map(x=>x.topic)).size,4)
+  assert.deepEqual(input.plan.map(x=>x.level),['기초','핵심 개념','연구 응용','심화'].flatMap(level=>[level,level,level]))
+  assert.equal(new Set(input.plan.map(x=>x.topic)).size,12)
+  const data=Object.fromEntries(input.plan.map(x=>[x.field,x.topic+'의 특징은?']))
+  if(override)data.q1=override
   return Response.json({output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(data)}]}]})
  })
  const body={lab:3,index:1,mode:'preview',exclude:[]}
- const result=await request(question,body)
- assert.deepEqual(JSON.parse(result.data),{prompts:Object.values(data)})
- assert.equal((await request(question,{...body,exclude:[data.basic]})).status,502)
- data.basic='자기소개해 주세요.'
+ const first=JSON.parse((await request(question,body)).data)
+ assert.equal(first.prompts.length,12)
+ assert.deepEqual(Object.keys(first),['prompts','ids'])
+ const next={...body,exclude:first.prompts,used:first.ids}
+ const second=JSON.parse((await request(question,next)).data)
+ assert.equal(new Set([...first.ids,...second.ids]).size,24)
+ override=first.prompts[0]
+ assert.equal((await request(question,next)).status,502)
+ override='자기소개해 주세요.'
  assert.equal((await request(question,body)).status,502)
+})
+
+test('each lab has 24 topics and aligned local scoring rubrics',()=>{
+ for(const lab of labs.keys()){
+  assert.equal(new Set(syllabus[lab].flat()).size,24)
+  for(let index=1;index<=4;index++){
+   for(const variant of [1,2]){
+    const q=reserve(lab,index,variant)
+    assert.equal(q.rules.length,5)
+    assert.equal(localGrade(q,q.reference),100,q.prompt)
+   }
+  }
+ }
 })
 
 test('each lab uses its own two monster frames', async()=>{

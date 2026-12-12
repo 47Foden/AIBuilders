@@ -1,3 +1,5 @@
+import {reserve} from './reserve.js'
+import {shuffle,previewCount} from './topics.js'
 import {faculty,localPreview,backdrop} from './preview.js'
 import {labs,questions,grade,stages,reaction} from './questions.mjs'
 const $=s=>document.querySelector(s), main=$('main'), scene=$('#scene'), sound=$('#sound'), dialog=$('dialog')
@@ -40,10 +42,48 @@ function speaker(){
 }
 sound.onclick=()=>{muted=ctx?!muted:false;audio();speaker()}
 speaker()
+// Persist only topic IDs and public practice questions. Interview answers stay out of storage.
+const sessionMemory=new Map()
+function recall(key){
+ if(sessionMemory.has(key))return sessionMemory.get(key)
+ try{
+  const saved=JSON.parse(localStorage.getItem('interview-v2:'+key))
+  if(Array.isArray(saved))return saved
+ }catch{}
+ return []
+}
+function remember(key,entries,limit){
+ const recent=[...recall(key),...entries].slice(-limit)
+ sessionMemory.set(key,recent)
+ try{localStorage.setItem('interview-v2:'+key,JSON.stringify(recent))}catch{}
+}
+function rotate(key,options){
+ const recent=recall(key)
+ const id=shuffle(options.filter(id=>!recent.includes(id)))[0]
+ remember(key,[id],1)
+ return id
+}
+function fallback(room,step,q){
+ const key='local:'+room+':'+step
+ if(!q.personal){
+  const variant=rotate(key,[0,1,2])
+  if(variant)Object.assign(q,reserve(room,step,variant))
+  return
+ }
+ const prompts=step===0?[
+  q.prompt,'자기소개와 함께 수업에서 풀었던 문제 하나를 지원 동기에 연결해 봐.',
+  '어떤 경험으로 이 분야에 관심이 생겼지? 네 역할과 성과를 포함해 소개해 봐.'
+ ]:[
+  q.prompt,'한 학기 동안 이 분야의 어떤 가설을 검증할 건가? 데이터와 비교 기준까지 말해 봐.',
+  '실험 자원이 부족하다면 어떤 연구 문제부터 다루겠나? 구체적인 측정 계획도 말해 봐.'
+ ]
+ q.prompt=prompts[rotate(key,[0,1,2])]
+}
+
 async function generate(lab,index,history,signal,previous){
  const response=await fetch('/question',{
   method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({lab,index,history,previous}),
+  body:JSON.stringify({lab,index,history,previous,used:recall('live:'+lab+':'+index)}),
   signal:AbortSignal.any([signal,AbortSignal.timeout(16000)])
  })
  if(!response.ok)throw Error()
@@ -51,7 +91,7 @@ async function generate(lab,index,history,signal,previous){
 }
 
 const prep=$('#prep')
-const lastPreview=new Map()
+
 let prepRequest
 function closePrep(){
  prepRequest?.abort()
@@ -70,33 +110,38 @@ async function openPrep(room){
  refresh.onclick=()=>openPrep(room)
  refresh.disabled=true
  list.replaceChildren()
- status.textContent='전공 질문을 준비하고 있습니다…'
+ status.textContent='전공 질문 12개를 준비하고 있습니다…'
  if(!prep.open)prep.showModal()
  prep.scrollTop=0
  await ready
  if(signal.aborted)return
- const exclude=lastPreview.get(room)||[]
+ const exclude=recall('preview:'+room)
+ const used=recall('topics:'+room)
  let prompts
  if(ai){
   try{
    const response=await fetch('/question',{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({mode:'preview',lab:room,index:1,exclude}),
-    signal:AbortSignal.any([signal,AbortSignal.timeout(16000)])
+    body:JSON.stringify({mode:'preview',lab:room,index:1,exclude,used}),
+    signal:AbortSignal.any([signal,AbortSignal.timeout(29000)])
    })
    if(!response.ok)throw Error()
-   prompts=(await response.json()).prompts
+   const data=await response.json()
+   if(signal.aborted)return
+   if(data.prompts?.length!==previewCount||data.ids?.length!==previewCount)throw Error()
+   remember('topics:'+room,data.ids,24)
+   prompts=data.prompts
   }catch{
    // A failed request still leaves a fresh set of technical questions available.
   }
   if(signal.aborted)return
  }
- status.textContent=prompts?'AI 예상 질문':ai?'AI 생성 실패 · 기본 질문':'기본 질문'
+ status.textContent=prompts?'AI 예상 질문 · 12문항':ai?'AI 생성 실패 · 기본 질문 12개':'기본 질문 12개 · AI 미연결'
  prompts??=localPreview(room,exclude)
- lastPreview.set(room,prompts)
+ remember('preview:'+room,prompts,36)
  prompts.forEach((prompt,i)=>{
   const li=document.createElement('li'),label=document.createElement('span')
-  label.textContent=stages[i+1]
+  label.textContent=stages[Math.floor(i/3)+1]
   li.append(label,document.createTextNode(prompt))
   list.append(li)
  })
@@ -125,7 +170,7 @@ async function enter(i){
  new Image().src=backdrop(i,true)
  document.body.className='room';$('#cam').textContent='CAM 0'+(i+1)
  mood()
- main.innerHTML=`<article><small>ROOM 0${i+1}　 /　 6 QUESTIONS</small><h2>${labs[i][0]}</h2>“세 번 틀리면… 여기서 못 나가.”<p>오답과 시간 초과 합산 3회 시 탈락 · 입력 중 5초 정지 시 분노 상승</p><p>${ai?'AI 출제·채점 · 답변이 OpenAI로 전송됩니다':'기본 문제 · 로컬 채점'}</p><button id="back">나가기</button> <button class="primary">면접 시작</button></article>`
+ main.innerHTML=`<article><small>ROOM 0${i+1}　 /　 6 QUESTIONS</small><h2>${labs[i][0]}</h2>“세 번 틀리면… 여기서 못 나가.”<p>오답과 시간 초과 합산 3회 시 탈락 · 입력 중 5초 정지 시 분노 상승</p><p>${ai?'AI 출제·채점 · 답변이 OpenAI로 전송됩니다':'AI 미연결 · 무작위 기본 문제와 로컬 채점'}</p><button id="back">나가기</button> <button class="primary">면접 시작</button></article>`
  $('#back').onclick=lobby;$('main .primary').onclick=ask
 }
 function mood(){
@@ -140,7 +185,7 @@ function mood(){
 }
 function stats(){
  const q=qs[index]
- const type=q.generated?(q.follow?'AI 꼬리 질문':'AI 출제'):'기본 문제'
+ const type=q.generated?(q.follow?'AI 꼬리 질문':'AI 출제'):q.failed?'AI 출제 실패 · 기본 문제':'기본 문제'
  return `<div class="row"><small>Q. 0${index+1} / 06 · ${stages[index]} · ${type}</small><span>호감도 ${favor}　 <em id="anger">분노 ${rage}%</em>　 실패 ${strikes}/3</span></div>`
 }
 async function ask(){
@@ -151,16 +196,19 @@ async function ask(){
   main.innerHTML='<article>면접관이 '+stages[index]+' 질문을 준비하고 있습니다…</article>'
   try{
    const generated=await generate(lab,index,qs.slice(0,index).map(item=>item.prompt),signal,previous)
+   if(signal.aborted)return
+   remember('live:'+lab+':'+index,[generated.topicId],4)
    const rules=generated.concepts.map(group=>{
     const terms=group.map(t=>t.toLowerCase().replace(/\s/g,''))
     return {test:s=>terms.some(term=>s.includes(term))}
    })
    Object.assign(q,{generated,rules,prompt:generated.prompt,reference:generated.reference,follow:!!previous})
   }catch{
-   // Keep this stage's local question and matching rubric on generation failure.
+   q.failed=true
   }
   if(signal.aborted)return
  }
+ if(!q.generated)fallback(lab,index,q)
  main.innerHTML=`<article>${stats()}<progress max="${q.time}" value="${q.time}"></progress><h2></h2><textarea maxlength="1200" rows="3" placeholder="답변을 입력하세요…" aria-label="답변"></textarea><footer><strong id="time">${q.time}초</strong><span id="hint">${q.personal?'구체성 40점 이상':'핵심 개념 60% 이상'}</span><button class="primary">답변 제출</button></footer></article>`
  $('article h2').textContent=q.prompt
  const input=$('main textarea')
@@ -187,7 +235,7 @@ async function submit(){
  clearInterval(timer);dialog.close()
  main.innerHTML='<article>…</article>'
  let score=timeout?0:grade(q,answer),source='로컬'
- if(ai&&!timeout){
+ if(q.generated&&!timeout){
   try{
    const response=await fetch('/grade',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({index,lab,answer,generated:q.generated}),signal:AbortSignal.any([signal,AbortSignal.timeout(16000)])})
    const result=await response.text()

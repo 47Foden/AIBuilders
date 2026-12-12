@@ -1,3 +1,4 @@
+import {syllabus,variants,shuffle,normalize} from './topics.js'
 import {questions} from './questions.mjs'
 
 export const faculty=['문의현','장두성','조성인','이영민','이화란','김영재']
@@ -42,10 +43,31 @@ const alternatives=[
  ]
 ]
 
-export function localPreview(room,exclude){
+export function localPreview(room,exclude=[]){
  const base=questions(room)
- return alternatives[room].map((variants,i)=>{
-  const available=[base[i+1].prompt,...variants].filter(q=>!exclude.includes(q))
-  return available[Math.floor(Math.random()*available.length)]
+ const recent=exclude.map(normalize)
+ return syllabus[room].flatMap((topics,i)=>{
+  const bank=shuffle([
+   ...topics.flatMap(topic=>variants[i].map(form=>({topic,form,text:topic+' — '+form}))),
+   ...[base[i+1].prompt,...alternatives[room][i]].map(text=>({topic:text,text}))
+  ])
+  // Prefer unused concepts, then the least recently seen wording.
+  const rank=({topic,text})=>{
+   const exact=recent.indexOf(normalize(text))
+   if(exact>=0)return 100+exact
+   return recent.slice(-12).some(q=>q.startsWith(normalize(topic)))?1:0
+  }
+  const used=new Set()
+  const result=[]
+  const forms=new Set()
+  const ranked=bank.map(item=>({...item,priority:rank(item)}))
+  while(result.length<3){
+   const score=item=>item.priority+(item.form&&forms.has(item.form)?2:0)
+   const item=ranked.filter(x=>!used.has(x.topic)).sort((a,b)=>score(a)-score(b))[0]
+   used.add(item.topic)
+   forms.add(item.form)
+   result.push(item.text)
+  }
+  return result
  })
 }

@@ -81,7 +81,7 @@ nav button{height:35px;width:35px}
 .room-entry{width:100%;height:100%}
 .rooms .row{justify-content:flex-start}
 .preview{position:absolute;right:15px;top:14px;font-size:13px;padding:6px 12px;color:#f2d4ca;border-color:#ae6158aa;background:#291817}
-#prep{width:min(690px,94%);max-height:92svh;overscroll-behavior:contain;overflow-wrap:anywhere}
+#prep{width:min(790px,94%);max-height:92svh;overscroll-behavior:contain;overflow-wrap:anywhere}
 #prep h2{margin-top:0}
 #prep-close{padding:0;width:34px;height:34px;font-size:24px;line-height:1}
 .prep-meta{margin-top:16px;min-height:38px;color:#f5988b;font-size:13px}
@@ -96,7 +96,7 @@ nav button{height:35px;width:35px}
 }
 .rooms .faculty{font-size:13px;margin-top:6px;color:#d6d9d7}
 #prep-list{list-style:none;padding:0;margin:10px 0 24px}
-#prep-list li{display:grid;grid-template-columns:84px 1fr;gap:10px;border-top:1px solid #354040;padding:18px 0}
+#prep-list li{display:grid;grid-template-columns:84px 1fr;gap:10px;border-top:1px solid #354040;padding:11px 0}
 #prep-list span{color:#f4988d;font-size:14px}
 #prep-new:disabled{opacity:.45;cursor:wait}
 @media(max-width:520px){
