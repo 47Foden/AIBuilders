@@ -37,7 +37,7 @@ test('follow-up generation uses prior answer and grading uses its signed rubric'
  t.mock.method(globalThis,'fetch',async (_,opts)=>{
   const body=JSON.parse(opts.body)
   inputs.push(JSON.parse(body.input))
-  const text=body.text?JSON.stringify(rubric):'90'
+  const text=JSON.stringify(body.text.format.name==='assessment'?{score:90,feedback:'재사용 설명이 정확합니다.'}:rubric)
   return Response.json({output:[{type:'message',content:[{type:'output_text',text}]}]})
  })
  const context={lab:0,index:1,history:['자기소개해 봐.'],previous:'캐시를 구현했습니다.'}
@@ -46,7 +46,7 @@ test('follow-up generation uses prior answer and grading uses its signed rubric'
  assert.equal(inputs[0].previous,context.previous)
  assert.equal(inputs[0].stage,'기초')
  const submission={lab:0,index:1,answer:'재사용해서 시간을 절약합니다.',generated}
- assert.equal((await request(grade,submission)).data,'90')
+ assert.deepEqual(JSON.parse((await request(grade,submission)).data),{score:90,feedback:'재사용 설명이 정확합니다.'})
  assert.equal(inputs[1].reference,rubric.reference)
  generated.reference='변경된 기준'
  assert.equal((await request(grade,submission)).status,400)
@@ -62,6 +62,7 @@ test('every lab has a rotating list of twelve technical questions',()=>{
    assert.equal(new Set(prompts).size,12)
    for(const p of prompts){
     assert.ok(p&&!previous.includes(p))
+    assert.match(p,/(요|니까)[.?]$/)
     assert.doesNotMatch(p,/자기소개|지원 동기|연구하고 싶/)
    }
    previous=[...previous,...prompts].slice(-36)
@@ -81,7 +82,7 @@ test('AI preview returns only technical questions and rejects repeated or person
   const input=JSON.parse(JSON.parse(opts.body).input)
   assert.deepEqual(input.plan.map(x=>x.level),['기초','핵심 개념','연구 응용','심화'].flatMap(level=>[level,level,level]))
   assert.equal(new Set(input.plan.map(x=>x.topic)).size,12)
-  const data=Object.fromEntries(input.plan.map(x=>[x.field,x.topic+'의 특징은?']))
+  const data=Object.fromEntries(input.plan.map(x=>[x.field,x.topic+'의 특징은 무엇인가요?']))
   if(override)data.q1=override
   return Response.json({output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(data)}]}]})
  })
@@ -94,6 +95,8 @@ test('AI preview returns only technical questions and rejects repeated or person
  assert.equal(new Set([...first.ids,...second.ids]).size,24)
  override=first.prompts[0]
  assert.equal((await request(question,next)).status,502)
+ override='GPU는 뭐지? 설명해 주세요.'
+ assert.equal((await request(question,body)).status,502)
  override='자기소개해 주세요.'
  assert.equal((await request(question,body)).status,502)
 })
@@ -134,4 +137,51 @@ test('technical vocabulary and Korean particles are consistent across questions 
  const q=questions(0)[1]
  assert.equal(localGrade(q,'입력 변수의 선형 결합으로 제곱 오차를 최소화해 예측한다.'),100)
  assert.equal(localGrade(q,'input variable의 linear combination으로 squared error를 최소화해 예측한다.'),100)
+})
+
+test('each personal prompt carries its own requested criteria',async()=>{
+ const {personalQuestion}=await import('../public/rubrics.js')
+ const {evaluate}=await import('../public/questions.mjs')
+ const intro=i=>personalQuestion(0,labs[0][0],0,i)
+ const project='수업 프로젝트에서 오류 분석을 맡아 정확도를 12% 개선했습니다.'
+ assert.equal(evaluate(intro(2),project).score,100)
+ assert.doesNotMatch(intro(2).reference,/전공|학년|자기소개|지원/)
+ assert.match(evaluate(intro(2),'동아리 프로젝트에서 구현을 맡았습니다.').feedback,/결과/)
+ assert.match(evaluate(intro(1),project).feedback,/지원/)
+ assert.equal(evaluate(intro(0),'프로젝트를 진행했습니다.').score,33)
+ const hypothesis=personalQuestion(0,labs[0][0],5,1)
+ assert.equal(evaluate(hypothesis,'기존 방식보다 속도가 개선될 것으로 예상하고 로그를 사용하겠습니다.').score,100)
+})
+
+test('every local interview variant uses informal Korean and has matching review criteria',async()=>{
+ const {personalQuestion}=await import('../public/rubrics.js')
+ for(const lab of labs.keys()){
+  const variants=questions(lab)
+  for(const v of [1,2]){
+   for(const i of [0,5])variants.push(personalQuestion(lab,labs[lab][0],i,v))
+   for(const i of [1,2,3,4])variants.push(reserve(lab,i,v))
+  }
+  for(const q of variants){
+   assert.doesNotMatch(q.prompt,/(요|습니다|니까|시오)[.?!]/)
+   assert.equal(q.labels.length,q.rules.length)
+  }
+ }
+})
+
+test('AI personal rubrics can use only the two requested criteria and reject mixed speech',async t=>{
+ const saved=process.env.OPENAI_API_KEY
+ process.env.OPENAI_API_KEY='test-only'
+ t.after(()=>{
+  if(saved===undefined)delete process.env.OPENAI_API_KEY
+  else process.env.OPENAI_API_KEY=saved
+ })
+ const item={prompt:'직접 맡은 일과 결과를 말해 봐.',reference:'역할과 결과',concepts:[['역할','맡은 일'],['결과','개선']]}
+ t.mock.method(globalThis,'fetch',async()=>Response.json({
+  output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(item)}]}]
+ }))
+ const context={lab:0,index:0,history:[]}
+ const response=await request(question,context)
+ assert.equal(JSON.parse(response.data).concepts.length,2)
+ item.prompt='경험을 말해 봐. 어떤 성과가 있었나요?'
+ assert.equal((await request(question,context)).status,502)
 })

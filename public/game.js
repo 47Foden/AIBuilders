@@ -1,7 +1,8 @@
+import {personalQuestion} from './rubrics.js'
 import {reserve} from './reserve.js'
 import {shuffle,previewCount} from './topics.js'
 import {localPreview,backdrop} from './preview.js'
-import {labs,questions,grade,stages,reaction} from './questions.mjs'
+import {labs,questions,evaluate,stages,reaction} from './questions.mjs'
 const $=s=>document.querySelector(s), main=$('main'), scene=$('#scene'), sound=$('#sound'), dialog=$('dialog')
 const svg=path=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="${path}"/></svg>`
 const icons=['M5 5H19V19H5Z M9 9H15V15H9Z M9 2V5M15 2V5M9 19V22M15 19V22M2 9H5M2 15H5M19 9H22M19 15H22','M3 3H21V17H10L5 21V17H3Z M7 8H17M7 12H13','M3 9V4H8 M16 4H21V9 M21 15V20H16 M8 20H3V15 M4 12Q12 2 20 12Q12 22 4 12 M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0']
@@ -12,6 +13,7 @@ icons.push(
 )
 const quit=$('#quit')
 let session,previous
+const mistakes=[]
 const drones=[]
 quit.onclick=()=>{session.abort();clearInterval(timer);lobby()}
 let ctx,muted=false,lab,index,strikes,favor,rage,deadline,last,timer,qs,ai=false
@@ -70,14 +72,8 @@ function fallback(room,step,q){
   if(variant)Object.assign(q,reserve(room,step,variant))
   return
  }
- const prompts=step===0?[
-  q.prompt,'자기소개와 함께 수업에서 풀었던 문제 하나를 지원 동기에 연결해 봐.',
-  '어떤 경험으로 이 분야에 관심이 생겼지? 네 역할과 성과를 포함해 소개해 봐.'
- ]:[
-  q.prompt,'한 학기 동안 이 분야의 어떤 가설을 검증할 건가? 데이터와 비교 기준까지 말해 봐.',
-  '실험 자원이 부족하다면 어떤 연구 문제부터 다루겠나? 구체적인 측정 계획도 말해 봐.'
- ]
- q.prompt=prompts[rotate(key,[0,1,2])]
+ Object.assign(q,personalQuestion(room,labs[room][0],step,rotate(key,[0,1,2])))
+
 }
 
 async function generate(lab,index,history,signal,previous){
@@ -149,6 +145,7 @@ async function openPrep(room){
 }
 
 function lobby(){
+ mistakes.length=0
  for(const g of drones)g.gain.setTargetAtTime(.035,ctx.currentTime,.3)
  quit.hidden=true
  document.body.className=''
@@ -163,6 +160,8 @@ function lobby(){
  main.querySelectorAll('.room-entry').forEach((b,i)=>b.onclick=()=>enter(i))
 }
 async function enter(i){
+ mistakes.length=0
+ window.scrollTo(0,0)
  await ready
  session=new AbortController()
  audio();speaker();tone(110,2,.2)
@@ -202,7 +201,7 @@ async function ask(){
     const terms=group.map(t=>t.toLowerCase().replace(/\s/g,''))
     return {test:s=>terms.some(term=>s.includes(term))}
    })
-   Object.assign(q,{generated,rules,prompt:generated.prompt,reference:generated.reference,follow:!!previous})
+   Object.assign(q,{generated,rules,labels:generated.concepts.map(group=>group[0]),prompt:generated.prompt,reference:generated.reference,follow:!!previous})
   }catch{
    q.failed=true
   }
@@ -234,12 +233,21 @@ async function submit(){
  if(!timeout&&!answer){$('#hint').textContent='답변을 입력하세요';return}
  clearInterval(timer);dialog.close()
  main.innerHTML='<article>…</article>'
- let score=timeout?0:grade(q,answer),source='로컬'
+ let {score,feedback}=timeout?{
+  score:0,feedback:'제한 시간 안에 제출하지 못해 내용은 채점하지 않았어요. 핵심부터 짧게 답하고 '+Math.max(1,q.time-10)+'초 안에 초안을 완성해 보세요.'
+ }:evaluate(q,answer)
+ let source='로컬'
  if(q.generated&&!timeout){
   try{
    const response=await fetch('/grade',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({index,lab,answer,generated:q.generated}),signal:AbortSignal.any([signal,AbortSignal.timeout(16000)])})
-   const result=await response.text()
-   if(response.ok&&/^([0-9]{1,2}|100)$/.test(result)){score=Number(result);source='AI'}
+   if(response.ok){
+    const result=await response.json()
+    if(Number.isInteger(result.score)&&result.score>=0&&result.score<=100&&typeof result.feedback==='string'&&result.feedback.trim()){
+     score=result.score
+     feedback=result.feedback
+     source='AI'
+    }
+   }
   }catch{}
  }
  if(signal.aborted)return
@@ -248,7 +256,12 @@ async function submit(){
  const reduction=Math.min(rage,calm)
  favor+=gain
  rage-=reduction
- if(!pass){strikes++;rage=Math.min(100,rage+30);tone(120,1,.15,24,'sawtooth')}
+ if(!pass){
+  mistakes.push({index,answer,timeout,score,source,feedback,prompt:q.prompt,reference:q.reference,personal:q.personal,time:q.time})
+  strikes++
+  rage=Math.min(100,rage+30)
+  tone(120,1,.15,24,'sawtooth')
+ }
  else tone(380,.5,.06,190)
  mood()
  if(strikes===3){
@@ -262,11 +275,42 @@ async function submit(){
  $('#reference').textContent=q.reference
  $('main .primary').onclick=()=>++index===6?finish(true):ask()
 }
+function renderReview(){
+ const review=document.createElement('section')
+ review.className='review'
+ review.innerHTML='<h2>면접 복습</h2><p>다시 준비할 세 문항</p>'
+ for(const item of mistakes){
+  const card=document.createElement('div')
+  card.className='mistake'
+  const add=(tag,text)=>{
+   const element=document.createElement(tag)
+   element.textContent=text
+   card.append(element)
+  }
+  const unit=item.personal?'점':'%'
+  const result=item.timeout?'시간 초과 · '+item.time+'초':
+   item.source+' · '+item.score+unit+' / 통과 기준 '+(item.personal?40:60)+unit
+  add('small','Q0'+(item.index+1)+' · '+stages[item.index]+' · '+result)
+  add('h3',item.prompt)
+  add('strong',item.timeout?'시간 관리':'보완할 부분')
+  add('p',item.feedback)
+  add('strong',item.timeout?'작성 중이던 답변':'내 답변')
+  add('p',item.answer||'작성한 내용이 없습니다.')
+  add('strong',item.personal?'평가 기준':'모범 답안')
+  add('p',item.reference)
+  review.append(card)
+ }
+ main.append(review)
+ window.scrollTo(0,0)
+}
+
 function finish(win){
  quit.hidden=true
  scene.getAnimations().forEach(a=>a.cancel())
  document.body.classList.remove('attack')
+ document.body.classList.toggle('reviewing',!win)
  main.innerHTML=`<article><small>${labs[lab][0]}</small><h1>${win?'합격':'<em>탈락</em>'}</h1><p>${win?'살아서 면접실을 나왔다.':'면접관에게 잡아먹혔다.'}　실패 ${strikes}/3 · 호감도 ${favor}</p><button>면접실 선택</button> <button class="primary">다시 도전</button></article>`
+ if(!win)renderReview()
  $('article button').onclick=lobby;$('main .primary').onclick=()=>enter(lab)
 }
 lobby()

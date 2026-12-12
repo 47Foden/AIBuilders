@@ -1,3 +1,4 @@
+import {personalQuestion,technicalLabels} from './rubrics.js'
 import {englishTerms,answerForms} from './terms.js'
 export const stages=['자기소개','기초','핵심 개념','연구 응용','심화','연구 제안']
 export const labs=[
@@ -89,22 +90,29 @@ const specialized=[
  [/장치|스토리지|ssd/,/필터|선별|압축/,/전송|이동/,/대역폭|병목|통신/,/느려|제한|낮|부족/]]
  ]]
 export function questions(lab){
- return [
- ['자기소개해 봐. 어떤 경험 때문에 우리 연구실에 지원했지?',
- '전공 또는 배경, 수행한 과제, 본인의 역할과 성과, 지원 동기를 구체적으로 말한다.',
- [/전공|학년|학과|학부|공학|대학생|공부/,/프로젝트|대회|수업|인턴|과제|동아리|경험/,/개발|구현|분석|학습|설계|제작|담당/,/\d+[%건개명회]|개선|달성|수상|성과/,/관심|지원|연구|목표|싶/]],
- ...specialized[lab],
- ['마지막이다. '+labs[lab][0]+'에서 어떤 연구를 하고 싶지? 실험 계획도 말해 봐.',
- '해당 분야의 구체적 문제, 데이터, 실험 방법, 비교 대상과 성능 지표를 제안한다.',
- [[/캐시|추론|gpu|메모리|시스템|llm|서빙|양자화/,/검색|언어|번역|텍스트|llm|rag|문서|대화|한국어/,/이미지|영상|비전|화질|객체|해상도|인식/,/gpu|가속|처리량|병렬|정밀도|추론/,/문화|편향|언어|대화|사용자|챗봇/,/저장|캐시|메모리|데이터|입출력/][lab],/데이터|셋|말뭉치|수집|코퍼스|coco|imagenet/,/적용|학습|구현|실험|설계|개발|활용/,/비교|기존|대조|baseline|기준/,/\d|지표|측정|정확|지연|속도|평가|오차|성능/]]
- ].map(([prompt,reference,rules],i)=>({prompt:englishTerms(prompt),reference:englishTerms(reference),rules,personal:i===0||i===5,time:[50,50,60,75,95,120][i]}))
+ const technical=specialized[lab].map(([prompt,reference,rules],i)=>({
+  prompt:englishTerms(prompt),reference:englishTerms(reference),rules,
+  labels:technicalLabels(lab,i).map(englishTerms),personal:false,time:[50,60,75,95][i]
+ }))
+ const name=labs[lab][0]
+ return [personalQuestion(lab,name,0),...technical,personalQuestion(lab,name,5)]
 }
-export function grade(q,answer){
- const s=answer.toLowerCase().replace(/\s/g,'')
- if(s.length<8 || new Set(s).size<6)return 0
+
+export function evaluate(q,answer){
  const forms=answerForms(answer)
- const hits=q.rules.filter(r=>forms.some(form=>r.test(form))).length
- return q.personal?Math.min(100,hits*16+Math.min(20,Math.floor(s.length/3))):hits*20
+ const enough=forms[0].length>=8&&new Set(forms[0]).size>=6
+ const missing=[]
+ q.rules.forEach((rule,i)=>{
+  if(!forms.some(form=>rule.test(form)))missing.push(q.labels[i])
+ })
+ const score=enough?Math.round(100*(q.rules.length-missing.length)/q.rules.length):0
+ const feedback=!enough?'답변이 너무 짧거나 같은 글자가 반복됐어요. 구체적인 설명을 한 문장 이상 적어 보세요.':
+  missing.length?'답변에서 확인하지 못한 항목 · '+missing.join(' · '):'모든 항목을 확인했어요.'
+ return {score,feedback}
+}
+
+export function grade(q,answer){
+ return evaluate(q,answer).score
 }
 
 export function reaction(q,score){

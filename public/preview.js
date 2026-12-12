@@ -1,6 +1,6 @@
 import {englishTerms} from './terms.js'
 import {syllabus,variants,shuffle,normalize} from './topics.js'
-import {questions} from './questions.mjs'
+
 
 
 const monsterIds=['','nlp','vision','aisys','hailo','discos']
@@ -8,6 +8,15 @@ export function backdrop(room,angry=false){
  const id=monsterIds[room]
  return (angry?'angry':'room')+(id?'-'+id:'')+'.webp'
 }
+
+const politeQuestions=[
+ ['linear regression은 어떤 방식으로 학습하나요?','training과 inference는 어떻게 다른가요?','LLM inference에서 KV cache가 필요한 이유는 무엇인가요?','KV cache의 memory 사용량을 줄이는 두 가지 방법에는 각각 어떤 단점이 있나요?'],
+ ['tokenization은 왜 필요한가요?','RAG로 답변을 생성하는 과정을 설명해 주세요.','attention에서 Q, K, V는 각각 어떤 역할을 하나요?','RAG의 검색 품질을 개선하고 평가할 방법을 제안해 주세요.'],
+ ['디지털 이미지의 resolution과 RGB channel은 무엇을 뜻하나요?','image classification과 object detection의 출력은 어떻게 다른가요?','CNN에서 convolution으로 특징을 추출하는 원리를 설명해 주세요.','super-resolution에서 PSNR이 높아도 흐릿해 보이는 이유와 개선책은 무엇인가요?'],
+ ['GPU가 neural network 연산에 유리한 이유는 무엇인가요?','throughput과 latency는 어떻게 다른가요?','batch size가 커지면 GPU throughput과 응답 시간은 어떻게 달라지나요?','mixed precision training에서 수치 불안정을 어떻게 줄일 수 있나요?'],
+ ['문맥에 따라 같은 단어의 의미가 달라지는 예를 들어 주세요.','language model이 사회적 편향을 학습하는 과정을 설명해 주세요.','사람이 chatbot 답변을 평가할 때 신뢰도를 어떻게 높일 수 있나요?','vision-language model의 문화 이해도를 평가할 데이터와 지표를 어떻게 설계하시겠습니까?'],
+ ['DRAM과 SSD의 속도와 영속성을 비교해 주세요.','cache가 데이터 접근을 빠르게 하는 원리는 무엇인가요?','GPU가 데이터를 기다린다면 입력 병목을 어떻게 찾고 줄이시겠습니까?','저장 장치 가까이에서 연산할 때 장점과 한계는 무엇인가요?']
+]
 
 const alternatives=[
  [
@@ -44,12 +53,11 @@ const alternatives=[
 ]
 
 export function localPreview(room,exclude=[]){
- const base=questions(room)
  const recent=exclude.map(normalize)
  return syllabus[room].flatMap((topics,i)=>{
   const bank=shuffle([
    ...topics.flatMap(topic=>variants[i].map(form=>({topic,form,text:topic+' — '+form}))),
-   ...[base[i+1].prompt,...alternatives[room][i]].map(text=>({topic:englishTerms(text),text:englishTerms(text)}))
+   ...[politeQuestions[room][i],...alternatives[room][i]].map(text=>({topic:englishTerms(text),text:englishTerms(text)}))
   ])
   // Prefer unused concepts, then the least recently seen wording.
   const rank=({topic,text})=>{

@@ -101,3 +101,21 @@ nav button{height:35px;width:35px}
 @media(max-width:520px){
  #prep-list li{grid-template-columns:1fr;gap:4px;padding:12px 0}
 }
+
+.reviewing main{justify-content:flex-start;padding-top:max(100px,13vh)}
+.reviewing article{background:#080808ed;padding:16px}
+.reviewing article h1{font-size:88px}
+.reviewing article p{margin:4px 0 12px}
+.review{width:min(760px,100%);text-align:left;background:#090d0df7;padding:24px;border:1px solid #394140}
+.review h2{margin:0}
+.review>p{margin:6px 0 18px;color:#bfc6c6;font-size:14px}
+.mistake{border-top:1px solid #394140;padding:22px 0 8px;overflow-wrap:anywhere;line-height:1.6}
+.mistake small{letter-spacing:1px;color:#ff8a7f}
+.mistake h3{margin:8px 0 16px}
+.mistake strong{color:#bdc5c4;font-size:14px}
+.mistake strong:first-of-type{color:#ff988a}
+.mistake p{white-space:pre-wrap;margin:4px 0 16px}
+@media(max-width:540px){
+ .review{padding:16px}
+ .reviewing article button{padding:10px 14px}
+}
