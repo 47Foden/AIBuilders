@@ -1,0 +1,53 @@
+@font-face{font-family:brush;src:url(title.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:#030506;color:#edece6;font:16px Arial,sans-serif;word-break:keep-all;--red:#ff4841}
+#scene,#shade,body:after,#jaws{position:fixed;inset:0;pointer-events:none}
+#scene{background:center/cover url(hall.webp);z-index:-3;transition:transform 1s,filter 1s;transform-origin:50% 34%}
+#shade{z-index:-2;background:linear-gradient(#01050577,transparent 54%,#020405ed),radial-gradient(ellipse,transparent 30%,#010304cc);box-shadow:inset 0 0 20vw rgba(220,0,0,var(--rage,0))}
+body:after{content:'';background:repeating-linear-gradient(#0001 0 1px,transparent 1px 4px)}
+header,nav,header div,.row,article footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{position:absolute;top:0;width:100%;padding:3.6vh 4vw;font:bold 14px monospace;letter-spacing:2px;color:var(--red);z-index:2}
+#cam{color:#ced4d0;border-left:1px solid #ffffff50;padding-left:16px}
+i{background:var(--red);border-radius:100%;width:10px;height:10px;box-shadow:0 0 12px red;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.45}}
+button,textarea,dialog{color:inherit;background:#090d0deb;border:1px solid #82908e88;font:inherit;border-radius:3px}
+button{cursor:pointer;padding:12px 24px;transition:transform .2s,border-color .2s}
+button:hover,button:focus-visible{border-color:var(--red);background:#310c0ced}
+nav button{width:40px;height:40px;padding:0;display:grid;place-items:center;color:white;font:20px monospace}
+main{min-height:100svh;display:flex;align-items:center;flex-direction:column;text-align:center;padding:12vh 5vw 5vh}
+.hero{margin:auto;text-shadow:0 4px 20px black}
+small,.tag{font:bold 13px monospace;letter-spacing:3px;color:var(--red)}
+.tag{display:flex;justify-content:center;align-items:center;gap:17px;letter-spacing:5px}
+.tag:before,.tag:after,.select:before,.select:after{content:'';width:50px;height:1px;background:currentColor;opacity:.55}
+h1{font:normal clamp(78px,12vw,194px)/1 brush;margin:0;letter-spacing:-.045em;filter:url(#rough);color:#edece1}
+em{color:#dd211e;font-style:normal}
+.hero p{letter-spacing:6px;font-size:17px;margin:5px 0 7vh}
+.select{display:flex;align-items:center;gap:20px;font-size:15px;letter-spacing:3px;margin:20px}
+.rooms{display:grid;width:min(1080px,100%);grid-template-columns:repeat(3,1fr);gap:18px}
+.rooms button{text-align:left;padding:24px;position:relative;background:linear-gradient(115deg,#111718f7,#070a0aea);border-top:2px solid #868c88;box-shadow:0 7px 30px #0009}
+.rooms button:hover,.rooms button:focus-visible{transform:translateY(-5px);background:linear-gradient(120deg,#3d1112f5,#100809f5);border-color:#de302c}
+.rooms svg{color:var(--red);width:36px;height:36px}
+.rooms strong{display:block;font-size:clamp(18px,1.65vw,26px);margin:20px 0 9px;letter-spacing:-.5px}
+.rooms span{font-size:14px;color:#b8bfbc}
+.rooms b{position:absolute;right:24px;bottom:19px;font:24px monospace;color:var(--red)}
+.warning{color:#a2aba9;margin-top:4vh;font-size:13px;letter-spacing:1px}
+.room #scene{background-image:url(room.webp);background-position:50% 30%}
+.room main{justify-content:flex-end}
+article,dialog{width:min(760px,100%);background:#060909f2;border:1px solid #625b59;border-top:2px solid #b32925;padding:26px;line-height:1.7;box-shadow:0 10px 60px #000}
+dialog{color:white;width:min(480px,94%)}
+dialog::backdrop{background:#000b}
+h2{margin:10px 0 18px;font-size:clamp(19px,2vw,26px)}
+.primary{background:#a11917;border-color:#eb433b;font-weight:bold}
+textarea{width:100%;resize:vertical;padding:14px;background:#111616;outline-color:#c3322b}
+article footer,.row{font-size:14px;flex-wrap:wrap}
+article footer{margin-top:12px}
+progress{width:100%;height:6px;accent-color:#c32b21}
+#jaws{display:none;z-index:10;background:#000}
+.attack #jaws{display:block;animation:bite 1.6s both}
+.attack main,.attack header{visibility:hidden}
+#jaws:before,#jaws:after{content:'';position:absolute;inset:0 0 40%;background:linear-gradient(#000 55%,#600,#e8d4aa);clip-path:polygon(0 0,100% 0,100% 78%,94% 100%,88% 66%,79% 99%,72% 70%,61% 91%,54% 67%,46% 96%,38% 65%,30% 92%,21% 68%,12% 100%,6% 68%,0 98%);animation:chomp 1.6s both}
+#jaws:after{rotate:180deg;top:40%;bottom:0}
+@keyframes bite{0%,45%{opacity:0;background:transparent}60%{opacity:1;background:transparent}100%{background:black}}
+@keyframes chomp{0%,50%{transform:translateY(-110%)}78%{transform:translateY(30%)}100%{transform:translateY(50%);filter:brightness(0)}}
+@media(max-width:780px){
+.rooms{grid-template-columns:1fr;gap:10px}.rooms button{padding:14px 36px 14px 68px}.rooms .row{justify-content:start}.rooms svg{position:absolute;left:16px;top:27px;width:32px}.rooms strong{margin:5px 0}.rooms b{right:12px;bottom:32px}.rooms span{font-size:12px}.hero p{font-size:13px;letter-spacing:3px;margin-bottom:3vh}.tag{font-size:10px;letter-spacing:3px}.tag:after,.tag:before{width:20px}article{padding:15px}.room main{padding-top:34svh}.room #scene{bottom:33%}.warning{letter-spacing:0;font-size:12px}small{font-size:11px}footer button{padding:10px}}
