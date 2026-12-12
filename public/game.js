@@ -1,6 +1,6 @@
 import {reserve} from './reserve.js'
 import {shuffle,previewCount} from './topics.js'
-import {faculty,localPreview,backdrop} from './preview.js'
+import {localPreview,backdrop} from './preview.js'
 import {labs,questions,grade,stages,reaction} from './questions.mjs'
 const $=s=>document.querySelector(s), main=$('main'), scene=$('#scene'), sound=$('#sound'), dialog=$('dialog')
 const svg=path=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="${path}"/></svg>`
@@ -105,7 +105,7 @@ async function openPrep(room){
  prepRequest=new AbortController()
  const {signal}=prepRequest
  const list=$('#prep-list'),status=$('#prep-status'),refresh=$('#prep-new')
- $('#prep-title').textContent=labs[room][0]+' · '+faculty[room]+' 교수'
+ $('#prep-title').textContent=labs[room][0]
  $('#prep-enter').onclick=()=>{closePrep();enter(room)}
  refresh.onclick=()=>openPrep(room)
  refresh.disabled=true
@@ -157,7 +157,7 @@ function lobby(){
  $('#cam').textContent='CAM 00'
  main.innerHTML=`<svg width="0" height="0"><filter id="rough"><feTurbulence baseFrequency=".09" numOctaves="3" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="2.5"/></filter></svg>
  <div class="hero"><div class="tag">Sogang University</div><h1>The Final <em>Interview</em></h1><p>학부연구생 모의 면접</p></div>
- <div class="select">면접실 선택</div><section class="rooms">${labs.map(([name,subject],i)=>`<div class="room-card"><button class="room-entry"><div class="row">${svg(icons[i])}<small>ROOM 0${i+1}</small></div><strong>${name}</strong><span>${subject}</span><span class="faculty">${faculty[i]} 교수</span><b>→</b></button><button class="preview" aria-label="${name} 예상 질문" aria-haspopup="dialog">예상 질문</button></div>`).join('')}</section>
+ <div class="select">면접실 선택</div><section class="rooms">${labs.map(([name,subject],i)=>`<div class="room-card"><button class="room-entry"><div class="row">${svg(icons[i])}<small>ROOM 0${i+1}</small></div><strong>${name}</strong><span>${subject}</span><b>→</b></button><button class="preview" aria-label="${name} 예상 질문" aria-haspopup="dialog">예상 질문</button></div>`).join('')}</section>
  <div class="warning">⚠　갑작스러운 공포 연출과 큰 소리에 주의하세요</div>`
  main.querySelectorAll('.preview').forEach((b,i)=>b.onclick=()=>openPrep(i))
  main.querySelectorAll('.room-entry').forEach((b,i)=>b.onclick=()=>enter(i))

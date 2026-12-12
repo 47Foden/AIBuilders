@@ -1,7 +1,7 @@
+import {englishTerms} from './terms.js'
 import {syllabus,variants,shuffle,normalize} from './topics.js'
 import {questions} from './questions.mjs'
 
-export const faculty=['문의현','장두성','조성인','이영민','이화란','김영재']
 
 const monsterIds=['','nlp','vision','aisys','hailo','discos']
 export function backdrop(room,angry=false){
@@ -17,7 +17,7 @@ const alternatives=[
   ['여러 GPU에서 그래디언트 통신과 연산을 어떻게 겹칠 수 있나요?','LLM 양자화 후 속도 향상과 품질 저하를 어떻게 비교할까요?']
  ],[
   ['단어 임베딩은 원핫 벡터와 어떻게 다른가요?','언어 모델에서 다음 토큰의 확률은 무엇을 의미하나요?'],
-  ['위치 인코딩은 Transformer에서 어떤 역할을 하나요?','인과 마스크가 없으면 다음 토큰 학습에 어떤 문제가 생기나요?'],
+  ['위치 인코딩은 Transformer에서 어떤 역할을 하나요?','causal masking이 없으면 다음 token을 예측할 때 어떤 문제가 생기나요?'],
   ['한국어 검색에서 띄어쓰기 오류에 어떻게 대응할 수 있나요?','대화에서 생략된 주어를 복원하려면 어떤 정보를 활용할까요?'],
   ['긴 문서를 분할할 때 검색 재현율과 문맥 보존을 어떻게 조절할까요?','생성 모델의 환각과 검색 실패를 실험으로 어떻게 구분하나요?']
  ],[
@@ -49,7 +49,7 @@ export function localPreview(room,exclude=[]){
  return syllabus[room].flatMap((topics,i)=>{
   const bank=shuffle([
    ...topics.flatMap(topic=>variants[i].map(form=>({topic,form,text:topic+' — '+form}))),
-   ...[base[i+1].prompt,...alternatives[room][i]].map(text=>({topic:text,text}))
+   ...[base[i+1].prompt,...alternatives[room][i]].map(text=>({topic:englishTerms(text),text:englishTerms(text)}))
   ])
   // Prefer unused concepts, then the least recently seen wording.
   const rank=({topic,text})=>{

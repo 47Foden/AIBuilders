@@ -1,4 +1,4 @@
-import {faculty,localPreview,backdrop} from '../public/preview.js'
+import {localPreview,backdrop} from '../public/preview.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {reserve} from '../public/reserve.js'
@@ -42,6 +42,7 @@ test('follow-up generation uses prior answer and grading uses its signed rubric'
  })
  const context={lab:0,index:1,history:['자기소개해 봐.'],previous:'캐시를 구현했습니다.'}
  const generated=JSON.parse((await request(question,context)).data)
+ assert.equal(generated.prompt,'왜 cache가 필요할까?')
  assert.equal(inputs[0].previous,context.previous)
  assert.equal(inputs[0].stage,'기초')
  const submission={lab:0,index:1,answer:'재사용해서 시간을 절약합니다.',generated}
@@ -53,8 +54,7 @@ test('follow-up generation uses prior answer and grading uses its signed rubric'
  assert.equal(inputs.length,2)
 })
 
-test('every lab has a faculty label and a rotating list of twelve technical questions',()=>{
- assert.equal(faculty.length,labs.length)
+test('every lab has a rotating list of twelve technical questions',()=>{
  for(const i of labs.keys()){
   let previous=[]
   for(let round=0;round<15;round++){
@@ -116,4 +116,22 @@ test('each lab uses its own two monster frames', async()=>{
  const assets=labs.flatMap((_,i)=>[backdrop(i),backdrop(i,true)])
  assert.equal(new Set(assets).size,12)
  for(const name of assets)await access(new URL('../public/'+name,import.meta.url))
+})
+
+test('technical vocabulary and Korean particles are consistent across questions and answers',async()=>{
+ const {englishTerms}=await import('../public/terms.js')
+ assert.equal(englishTerms('희소행렬을 마스킹하면?'),'sparse matrix를 masking하면?')
+ assert.equal(englishTerms('어텐션 마스크와 희소 행렬의 차이는?'),'attention mask와 sparse matrix의 차이는?')
+ assert.equal(englishTerms('저해상도와 고해상도'),'low resolution과 high resolution')
+ assert.match(reserve(0,2,1).prompt,/causal masking/)
+ assert.ok(syllabus[0][0].includes('sparse matrix와 dense matrix'))
+ for(const i of labs.keys()){
+  for(const q of questions(i).slice(1,5)){
+   assert.ok(localGrade(q,q.reference)>=60,q.reference)
+   assert.doesNotMatch(q.prompt+q.reference,/희소\s*행렬|마스킹|마스크|어텐션|선형 회귀|양자화/)
+  }
+ }
+ const q=questions(0)[1]
+ assert.equal(localGrade(q,'입력 변수의 선형 결합으로 제곱 오차를 최소화해 예측한다.'),100)
+ assert.equal(localGrade(q,'input variable의 linear combination으로 squared error를 최소화해 예측한다.'),100)
 })

@@ -1,3 +1,4 @@
+import {englishTerms} from './terms.js'
 // Six distinct concepts per difficulty. Each pair describes a comparison or a concrete workload.
 export const syllabus=[
  [
@@ -31,7 +32,7 @@ export const syllabus=[
   '샤드 하나에 쓰기가 집중되는 상황|작은 파일이 많은 학습 데이터셋|반복되는 범위 검색|메모리보다 큰 임베딩 테이블|수명이 다른 데이터의 SSD 배치|GPU가 입력 데이터를 기다리는 상황',
   '컴팩션 중 발생하는 쓰기 정체|FDP 환경의 데이터 수명 예측 오류|다중 스레드 컴팩션의 자원 경합|저장 장치 내부 연산의 처리량 한계|분산 복제의 일관성 비용|고부하 저장소의 꼬리 지연'
  ]
-].map(groups=>groups.map(group=>group.split('|')))
+].map(groups=>groups.map(group=>group.split('|').map(englishTerms)))
 
 export const variants=[
  ['두 개념의 차이를 예로 설명해 보세요.','두 용어는 각각 무엇을 뜻하나요?','두 개념이 쓰이는 상황을 하나씩 들어 보세요.'],

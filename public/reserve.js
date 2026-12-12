@@ -1,9 +1,10 @@
+import {englishTerms} from './terms.js'
 // Five bracketed terms in each model answer double as the offline rubric.
 const bank=[
  [
  ['희소 행렬을 압축하는 이유는?','[0]이 많은 [행렬]에서 [값]과 [위치]만 저장해 [메모리]를 줄인다.'],
  ['미니배치가 학습에서 하는 역할은?','[데이터] 일부를 [묶음]으로 처리해 [손실]을 평균하고 [기울기]로 가중치를 [갱신]한다.'],
- ['어텐션의 인과 마스크는 어떻게 동작하지?','[미래] 토큰의 [점수]를 음의 [무한대]로 설정해 [소프트맥스] 후 가중치를 [0]으로 만든다.'],
+ ['attention에서 causal masking은 어떻게 동작하지?','[미래] 토큰의 [점수]를 음의 [무한대]로 설정해 [소프트맥스] 후 가중치를 [0]으로 만든다.'],
  ['CSR 형식의 행렬 저장 구조를 설명해 봐.','0이 아닌 [값], [열] 인덱스, 각 [행]의 [시작] 위치를 별도 [배열]로 저장한다.'],
  ['배치가 메모리에 안 들어가면 어떻게 같은 유효 배치 크기를 유지하지?','[작은] 배치로 나눠 [역전파]한 [기울기]를 [누적]하고 한 번만 가중치를 [갱신]한다.'],
  ['같은 시스템 프롬프트를 쓰는 여러 대화에서 계산을 줄이려면?','공통 [접두사]의 [키]와 [값]을 캐시에 [저장]하고 요청 간 [재사용]한다.'],
@@ -60,5 +61,5 @@ const bank=[
 export function reserve(lab,index,variant){
  const [prompt,marked]=bank[lab][(index-1)*2+variant-1]
  const rules=Array.from(marked.matchAll(/\[([^\]]+)\]/g),m=>new RegExp(m[1].toLowerCase()))
- return {prompt,reference:marked.replace(/[\[\]]/g,''),rules,variant}
+ return {prompt:englishTerms(prompt),reference:englishTerms(marked.replace(/[\[\]]/g,'')),rules,variant}
 }

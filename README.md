@@ -13,6 +13,8 @@
 > [!WARNING]
 > 갑작스러운 공포 이미지와 큰 효과음이 등장합니다. 오른쪽 위 스피커 버튼으로 소리를 끌 수 있습니다. 게임 속 면접관과 질문은 창작이며 실제 대학이나 연구실의 공식 면접과 무관합니다.
 
+예상 질문과 실전 문항, 모범 답안은 한국어 문장 안에 `causal masking`, `sparse matrix`처럼 영어 전문 용어를 사용합니다. 답변에는 한글과 영어 용어를 섞어 써도 됩니다.
+
 ## 예상 질문 연습
 
 연구실 카드의 **예상 질문**을 누르면 전공 질문이 **12문항**씩 나옵니다. 기초, 핵심 개념, 연구 응용, 심화가 각각 3문항입니다. 답안과 힌트는 표시하지 않습니다. 자기소개와 연구 제안은 실전 면접에서만 나옵니다.
@@ -31,7 +33,7 @@
 3. 채점 결과와 모범 답안 또는 평가 기준을 확인한 뒤 **다음 질문**을 누릅니다.
 4. 오답과 시간 초과를 합쳐 **세 번째 실패**가 발생하면 즉시 탈락합니다. 실패가 두 번 이하인 상태로 마지막 문항까지 마치면 합격합니다.
 
-![MLSys Lab의 두 번째 질문. 남은 시간을 보며 선형 회귀의 학습 방법을 설명하는 화면](docs/screenshots/interview.jpg)
+![MLSys Lab의 두 번째 질문. 남은 시간을 보며 linear regression의 학습 방법을 설명하는 화면](docs/screenshots/interview.jpg)
 
 | 1번 · 자기소개 | 2번 · 기초 | 3번 · 핵심 개념 | 4번 · 응용 | 5번 · 심화 | 6번 · 연구 제안 |
 |:---:|:---:|:---:|:---:|:---:|:---:|
@@ -41,7 +43,7 @@
 
 문항을 통과하면 호감도가 오르고 분노가 내려갑니다. 아래는 같은 면접에서 연속으로 두 질문에 답한 장면입니다.
 
-| 학습과 추론의 차이를 설명하지 못한 직후 | 다음 KV 캐시 질문에서 100점을 받은 직후 |
+| training과 inference의 차이를 설명하지 못한 직후 | 다음 KV cache 질문에서 100점을 받은 직후 |
 |---|---|
 | ![분노가 30%로 오르며 붉게 변한 방](docs/screenshots/anger.jpg) | ![호감도 10점 상승으로 분노가 0%가 된 방](docs/screenshots/calm.jpg) |
 
@@ -49,35 +51,35 @@
 
 ## 연구실별 질문
 
-AI 면접에서는 매 문항마다 연구실, 현재 단계, 제한 시간, 앞서 나온 질문을 바탕으로 질문과 모범 답안, 핵심 개념 다섯 개를 함께 생성합니다. 전공 단계마다 최근 네 번 사용한 AI 소재를 피하고 질문 방향을 무작위로 선택합니다. 예를 들어 희소 행렬 곱의 부하 불균형에 대해 원인을 묻거나 개선 효과를 측정하는 방법을 물을 수 있습니다.
+AI 면접에서는 매 문항마다 연구실, 현재 단계, 제한 시간, 앞서 나온 질문을 바탕으로 질문과 모범 답안, 핵심 개념 다섯 개를 함께 생성합니다. 전공 단계마다 최근 네 번 사용한 AI 소재를 피하고 질문 방향을 무작위로 선택합니다. 예를 들어 sparse matrix multiplication의 부하 불균형에 대해 원인을 묻거나 개선 효과를 측정하는 방법을 물을 수 있습니다.
 
-**직전 답변이 80점 이상이면** 그 답변을 바탕으로 다음 단계의 꼬리 질문을 만듭니다. 예를 들어 GPU 배치 크기와 처리량의 관계를 설명했다면 다음 응용 문항에서 “실시간 서비스에서 응답이 늦어졌다면 배치를 어떻게 조정할까?”라고 물을 수 있습니다. 꼬리 질문도 한 문항으로 계산하므로 면접은 최대 6문항입니다.
+**직전 답변이 80점 이상이면** 그 답변을 바탕으로 다음 단계의 꼬리 질문을 만듭니다. 예를 들어 GPU batch size와 throughput의 관계를 설명했다면 다음 응용 문항에서 “실시간 서비스에서 응답이 늦어졌다면 batch를 어떻게 조정할까?”라고 물을 수 있습니다. 꼬리 질문도 한 문항으로 계산하므로 면접은 최대 6문항입니다.
 
 AI 출제에 실패하면 해당 단계만 기본 문제로 바꿔 로컬에서 채점하고 다음 단계에서 다시 시도합니다. 기본 면접은 단계별 세 가지 문항 중 직전에 사용한 문항을 제외하고 무작위로 선택합니다. 화면에 **AI 출제**, **AI 꼬리 질문**, **기본 문제** 중 하나가 표시됩니다. 아래 표는 키 없이도 풀 수 있는 기본 문제의 예시입니다. 아래 연구실 이름을 누르면 각 연구실 홈페이지로 이동합니다.
 
-| 면접실 | 지도교수 | 기초 주제 | 심화 질문 예시 |
-|---|---|---|---|
-| 01 · [MLSys Lab](https://mlsys.sogang.ac.kr/home) | 문의현 교수 | 선형 회귀, 학습과 추론 | KV 캐시 메모리를 줄일 방법 두 가지와 각각의 대가는? |
-| 02 · [NLP&ISDS Lab](https://isds.sogang.ac.kr/) | 장두성 교수 | 토큰화, RAG | 검색 품질을 높이고 검색 단계만 따로 평가하려면? |
-| 03 · [Smart Vision & Media Lab](https://sites.google.com/view/csi2267svm) | 조성인 교수 | RGB 채널, 객체 탐지 | 초해상도에서 PSNR이 높아도 이미지가 흐릿해 보이는 이유는? |
-| 04 · [AISys Lab](https://aisys.sogang.ac.kr/) | 이영민 교수 | GPU 병렬 연산, 처리량과 지연 시간 | 혼합 정밀도 학습에서 수치 불안정을 줄이려면? |
-| 05 · [HAILO Lab](https://hailolab-sogang.github.io/) | 이화란 교수 | 문맥에 따른 의미, 사회적 편향 | 시각 언어 모델의 문화 이해도를 어떤 데이터와 지표로 평가할까? |
-| 06 · [DiSCoS Lab](https://discos.sogang.ac.kr/) | 김영재 교수 | 메모리와 SSD, 캐시 | 데이터가 저장된 곳으로 연산을 옮기면 어떤 장점과 한계가 있을까? |
+| 면접실 | 기초 주제 | 심화 질문 예시 |
+|---|---|---|
+| 01 · [MLSys Lab](https://mlsys.sogang.ac.kr/home) | linear regression, training과 inference | KV cache 메모리를 줄일 방법 두 가지와 각각의 대가는? |
+| 02 · [NLP&ISDS Lab](https://isds.sogang.ac.kr/) | tokenization, RAG | 검색 품질을 높이고 검색 단계만 따로 평가하려면? |
+| 03 · [Smart Vision & Media Lab](https://sites.google.com/view/csi2267svm) | RGB channel, object detection | super-resolution에서 PSNR이 높아도 이미지가 흐릿해 보이는 이유는? |
+| 04 · [AISys Lab](https://aisys.sogang.ac.kr/) | GPU 병렬 연산, throughput과 latency | mixed precision training에서 수치 불안정을 줄이려면? |
+| 05 · [HAILO Lab](https://hailolab-sogang.github.io/) | 문맥에 따른 의미, social bias | vision-language model의 문화 이해도를 어떤 데이터와 지표로 평가할까? |
+| 06 · [DiSCoS Lab](https://discos.sogang.ac.kr/) | memory와 SSD, cache | 데이터가 저장된 곳으로 연산을 옮기면 어떤 장점과 한계가 있을까? |
 
 ### 전공 소재를 정할 때 참고한 공개 자료
 
 연구실과 연구진의 공개 프로젝트를 참고해 학부 수준의 관련 개념까지 범위를 넓혔습니다. 실제 면접 기출문제가 아니며, 실행 중에 사이트를 검색하지 않습니다.
 
-- MLSys · [희소 어텐션과 GPU 학습 가속](https://github.com/mlsys-lab-sogang/SAT), [레이어별 희소 학습](https://github.com/mlsys-lab-sogang/SPION)
+- MLSys · [sparse attention과 GPU 학습 가속](https://github.com/mlsys-lab-sogang/SAT), [layer별 sparse training](https://github.com/mlsys-lab-sogang/SPION)
 - NLP&ISDS · [음성·텍스트 검색](https://github.com/sogang-isds/Omni-Embed-Audio), [한국 문화 시각 질의응답](https://github.com/sogang-isds/k-culture-vqa-eval)
-- Smart Vision & Media · [SepSRNet 경량 초해상도](https://github.com/junkim1310/NTIRE-2025-Efficient-SR-Challenge-SVM-43)
-- AISys · [활성값 희소성 예측](https://github.com/Sogang-aisys/Sparseinfer), [그룹 기반 추론 가속](https://github.com/Sogang-aisys/Grasp)
-- HAILO · [선호 학습, 문화 이해, 다국어 전이 논문 목록](https://hailolab-sogang.github.io/research)
+- Smart Vision & Media · [SepSRNet 경량 super-resolution](https://github.com/junkim1310/NTIRE-2025-Efficient-SR-Challenge-SVM-43)
+- AISys · [activation sparsity 예측](https://github.com/Sogang-aisys/Sparseinfer), [그룹 기반 추론 가속](https://github.com/Sogang-aisys/Grasp)
+- HAILO · [preference learning, 문화 이해, multilingual transfer 논문 목록](https://hailolab-sogang.github.io/research)
 - DiSCoS · [LSM 트리 컴팩션](https://github.com/DISCOS-LAB/DownForce), [샤드 기반 쓰기 정체 완화](https://github.com/DISCOS-LAB/DiaLSM)
 
 ### 면접실별 괴물
 
-면접관은 모두 게임을 위해 만든 가상의 괴물입니다. 교수명은 연구실 안내용이며, 괴물의 외모나 행동은 실제 인물과 무관합니다. 각 면접실에는 평상시와 분노 상태의 이미지가 한 쌍씩 있습니다.
+면접관은 모두 게임을 위해 만든 가상의 괴물입니다. 괴물의 외모나 행동은 실제 인물과 무관합니다. 각 면접실에는 평상시와 분노 상태의 이미지가 한 쌍씩 있습니다.
 
 <details>
 <summary>면접관 6종 미리 보기 · 공포 이미지 주의</summary>
@@ -97,7 +99,7 @@ AI 출제에 실패하면 해당 단계만 기본 문제로 바꿔 로컬에서 
 | 자기소개 · 연구 제안 | 구체성 40점 이상 | 경험·역할·성과 또는 연구 방법·데이터·평가 지표 등 다섯 항목에 각 16점, 답변 길이에 최대 20점 |
 | 지식 질문 | 일치율 60% 이상 | 모범 답안의 핵심 개념 다섯 개 중 세 개 이상에 해당하는 표현을 인식하면 통과 |
 
-예를 들어 선형 회귀 답변에서는 **입력 변수, 선형 관계, 예측, 오차, 최소화**를 각각 확인합니다. 로컬 채점은 브라우저에서 표현을 대조하므로 같은 뜻의 다른 표현을 놓치거나 모순된 답변에 점수를 줄 수 있습니다.
+예를 들어 linear regression 답변에서는 **input variable, linear relationship, 예측, 오차, 최소화**를 각각 확인합니다. 로컬 채점은 브라우저에서 표현을 대조하므로 같은 뜻의 다른 표현을 놓치거나 모순된 답변에 점수를 줄 수 있습니다.
 
 AI 채점은 GPT-4.1 mini가 현재 질문과 함께 만든 기준에 따라 답변을 평가합니다. 채점 요청이 실패하면 같은 문항의 핵심 표현으로 브라우저에서 채점합니다. 출제 방식은 문항 상단에서, 실제 채점 방식은 결과에서 확인할 수 있습니다.
 
@@ -134,9 +136,10 @@ AI 모드에서는 채점할 때 답변이 OpenAI에 전송되며 꼬리 질문�
 | 파일 | 역할 |
 |---|---|
 | [public/game.js](public/game.js) | 전공 예상 질문 목록, 화면 전환, 제한 시간, 분노와 호감도, Web Audio API 효과음, 면접 포기 시 채점 요청 취소 |
+| [public/terms.js](public/terms.js) | 전문 용어의 영문 표기, 조사 처리와 한영 채점 동의어 |
 | [public/topics.js](public/topics.js) | 연구실별 세부 소재와 질문 유형 |
 | [public/reserve.js](public/reserve.js) | 실전 기본 문제의 추가 모범 답안 및 채점 기준 |
-| [public/preview.js](public/preview.js) | 연구실별 교수명, 면접관 이미지 선택, 전공 예상 질문 무작위 추출 |
+| [public/preview.js](public/preview.js) | 면접관 이미지 선택, 전공 예상 질문 무작위 추출 |
 | [public/questions.mjs](public/questions.mjs) | 연구실별 질문, 모범 답안, 핵심 표현과 로컬 채점 함수 |
 | [public/style.css](public/style.css) | 반응형 화면, 면접관 확대와 조명 변화, 탈락 애니메이션 |
 | [server.mjs](server.mjs) | 로컬 Node.js HTTP 서버와 정적 파일 제공 |

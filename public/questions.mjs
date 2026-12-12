@@ -1,3 +1,4 @@
+import {englishTerms,answerForms} from './terms.js'
 export const stages=['자기소개','기초','핵심 개념','연구 응용','심화','연구 제안']
 export const labs=[
  ['MLSys Lab','머신러닝 시스템'],
@@ -13,7 +14,7 @@ const specialized=[
  '입력 변수의 선형 결합으로 연속적인 값을 예측하며 실제 값과의 제곱 오차를 최소화하도록 계수를 학습한다.',
  [/입력|독립|특성|변수|가중치/,/선형|직선|일차|1차/,/연속|예측|추정/,/오차|잔차|손실|mse|최소제곱/,/최소|줄이|낮추|경사하강/]],
  ['모델 학습과 추론의 차이는?',
- '학습은 손실을 역전파해 가중치를 갱신한다. 추론은 학습된 가중치를 고정하고 순전파로 예측한다.',
+ 'training에서는 loss를 계산하고 backpropagation을 통해 weight를 갱신한다. 추론은 학습된 가중치를 고정하고 순전파로 예측한다.',
  [/손실|오차/,/역전파|기울기/,/갱신|업데이트|조정/,/고정|유지|학습된/,/예측|순전파|출력/]],
  ['LLM 추론에서 KV 캐시가 왜 필요한지 설명해 봐.',
  '이전 토큰의 Key와 Value를 저장하고 다음 토큰 생성 시 재사용해 중복 연산과 지연을 줄인다.',
@@ -29,7 +30,7 @@ const specialized=[
  '질문과 관련된 외부 문서를 검색해 프롬프트에 문맥으로 추가하고 모델이 이를 근거로 답변을 생성한다.',
  [/질문|질의|관련|유사|쿼리/,/외부|문서|데이터|지식|자료/,/검색|retriev|찾/,/프롬프트|문맥|맥락|참고|기반|근거|넣|추가/,/생성|만들|답변|응답/]],
  ['어텐션에서 Q, K, V는 어떤 역할을 하지?',
- '쿼리와 키의 내적으로 유사도를 구하고 소프트맥스로 가중치를 만들어 값 벡터를 가중합한다.',
+ 'query와 key의 dot product로 유사도를 구하고 softmax로 weight를 정한 뒤 value vector의 weighted sum을 구한다.',
  [/쿼리|질의|query|q/,/키|key|k/,/유사|관련|내적|점수/,/softmax|소프트맥스|정규화/,/가중합|가중평균|가중치.*(값|value|v)|값.*합/]],
  ['RAG 검색 품질을 높일 방법과 검색 단계의 평가 방법을 제안해 봐.',
  'BM25 키워드와 밀집 임베딩을 결합해 검색하고 리랭커로 재정렬한다. 정답 문서 기준으로 Recall@K와 MRR을 측정한다.',
@@ -45,7 +46,7 @@ const specialized=[
  '작은 필터가 국소 영역을 이동하며 내적을 계산한다. 가중치를 공유하고 경계나 질감 등의 특징 맵을 만든다.',
  [/필터|커널|kernel/,/국소|지역|이동|슬라이|부분/,/내적|곱.*합|곱.*더/,/공유|같은|동일/,/경계|윤곽|질감|특징맵|에지|엣지/]],
  ['단일 이미지 초해상도에서 PSNR이 높아도 흐릿해 보이는 이유와 개선책은?',
- '픽셀 평균제곱오차를 줄이면 가능한 복원 결과를 평균화해 고주파 질감이 사라진다. 지각 손실이나 적대적 학습으로 개선한다.',
+ '픽셀 평균제곱오차를 줄이면 가능한 복원 결과를 평균화해 고주파 질감이 사라진다. perceptual loss 또는 adversarial training으로 개선한다.',
  [/픽셀|화소|mse|제곱오차/,/평균|평활/,/질감|고주파|세부|디테일/,/지각|perceptual|vgg|특징손실/,/gan|적대|판별|확산|diffusion/]]
  ],[
  ['GPU가 신경망 연산에 유리한 이유는?',
@@ -93,15 +94,16 @@ export function questions(lab){
  '전공 또는 배경, 수행한 과제, 본인의 역할과 성과, 지원 동기를 구체적으로 말한다.',
  [/전공|학년|학과|학부|공학|대학생|공부/,/프로젝트|대회|수업|인턴|과제|동아리|경험/,/개발|구현|분석|학습|설계|제작|담당/,/\d+[%건개명회]|개선|달성|수상|성과/,/관심|지원|연구|목표|싶/]],
  ...specialized[lab],
- ['마지막이다. '+labs[lab][1]+' 분야에서 어떤 연구를 하고 싶지? 실험 계획도 말해 봐.',
+ ['마지막이다. '+labs[lab][0]+'에서 어떤 연구를 하고 싶지? 실험 계획도 말해 봐.',
  '해당 분야의 구체적 문제, 데이터, 실험 방법, 비교 대상과 성능 지표를 제안한다.',
  [[/캐시|추론|gpu|메모리|시스템|llm|서빙|양자화/,/검색|언어|번역|텍스트|llm|rag|문서|대화|한국어/,/이미지|영상|비전|화질|객체|해상도|인식/,/gpu|가속|처리량|병렬|정밀도|추론/,/문화|편향|언어|대화|사용자|챗봇/,/저장|캐시|메모리|데이터|입출력/][lab],/데이터|셋|말뭉치|수집|코퍼스|coco|imagenet/,/적용|학습|구현|실험|설계|개발|활용/,/비교|기존|대조|baseline|기준/,/\d|지표|측정|정확|지연|속도|평가|오차|성능/]]
- ].map(([prompt,reference,rules],i)=>({prompt,reference,rules,personal:i===0||i===5,time:[50,50,60,75,95,120][i]}))
+ ].map(([prompt,reference,rules],i)=>({prompt:englishTerms(prompt),reference:englishTerms(reference),rules,personal:i===0||i===5,time:[50,50,60,75,95,120][i]}))
 }
 export function grade(q,answer){
  const s=answer.toLowerCase().replace(/\s/g,'')
  if(s.length<8 || new Set(s).size<6)return 0
- const hits=q.rules.filter(r=>r.test(s)).length
+ const forms=answerForms(answer)
+ const hits=q.rules.filter(r=>forms.some(form=>r.test(form))).length
  return q.personal?Math.min(100,hits*16+Math.min(20,Math.floor(s.length/3))):hits*20
 }
 

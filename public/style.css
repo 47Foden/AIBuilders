@@ -94,12 +94,10 @@ nav button{height:35px;width:35px}
  #prep{padding:16px}
  #prep button{padding:7px 8px;font-size:14px}
 }
-.rooms .faculty{font-size:13px;margin-top:6px;color:#d6d9d7}
 #prep-list{list-style:none;padding:0;margin:10px 0 24px}
 #prep-list li{display:grid;grid-template-columns:84px 1fr;gap:10px;border-top:1px solid #354040;padding:11px 0}
 #prep-list span{color:#f4988d;font-size:14px}
 #prep-new:disabled{opacity:.45;cursor:wait}
 @media(max-width:520px){
  #prep-list li{grid-template-columns:1fr;gap:4px;padding:12px 0}
- .rooms .faculty{font-size:12px}
 }
