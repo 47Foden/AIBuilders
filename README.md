@@ -13,3 +13,9 @@ Node.js 22 이상에서 `node server.mjs` 실행 후 http://localhost:3000 접�
 ## AI 채점 설정
 
 저장소 루트에서 `cp -n .env.example .env`를 실행하고 `.env`의 `OPENAI_API_KEY=` 뒤에 키를 입력하세요. 서버는 `node --env-file=.env server.mjs`로 실행하세요. 키를 비워 두면 기본 로컬 채점을 사용합니다.
+
+## Vercel 배포
+
+[The Final Interview를 Vercel에 가져오기](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2F47Foden%2FAIBuilders)
+
+저장소 루트를 유지하고 Deploy를 누르세요. 정적 파일은 public에서 제공하고 /mode와 /grade는 Vercel Functions로 연결합니다. 환경 변수 없이도 로컬 채점으로 동작합니다. 공개 배포에는 API 키를 등록하지 않는 것을 권장합니다. AI 채점은 인증 및 호출량 제한을 별도로 적용한 뒤 활성화하세요.

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/mode", "destination": "/api/mode" },
+    { "source": "/grade", "destination": "/api/grade" }
+  ]
+}
