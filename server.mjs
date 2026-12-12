@@ -1,3 +1,4 @@
+import question from './api/question.js'
 import http from 'node:http'
 import {readFile} from 'node:fs/promises'
 import mode from './api/mode.js'
@@ -6,6 +7,7 @@ const mime={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'tex
 http.createServer(async(req,res)=>{
  try{
   if(req.url==='/mode')return mode(req,res)
+  if(req.url==='/question')return question(req,res)
   if(req.url==='/grade')return grade(req,res)
   const file=req.url==='/'?'index.html':req.url.slice(1)
   if(!/^[\w-]+\.\w+$/.test(file))throw Error()

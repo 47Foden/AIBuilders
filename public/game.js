@@ -1,4 +1,4 @@
-import {labs,questions,grade} from './questions.mjs'
+import {labs,questions,grade,stages,reaction} from './questions.mjs'
 const $=s=>document.querySelector(s), main=$('main'), scene=$('#scene'), sound=$('#sound'), dialog=$('dialog')
 const svg=path=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="${path}"/></svg>`
 const icons=['M5 5H19V19H5Z M9 9H15V15H9Z M9 2V5M15 2V5M9 19V22M15 19V22M2 9H5M2 15H5M19 9H22M19 15H22','M3 3H21V17H10L5 21V17H3Z M7 8H17M7 12H13','M3 9V4H8 M16 4H21V9 M21 15V20H16 M8 20H3V15 M4 12Q12 2 20 12Q12 22 4 12 M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0']
@@ -8,12 +8,13 @@ icons.push(
  'M3 6a9 3 0 1 0 18 0a9 3 0 1 0-18 0v12a9 3 0 0 0 18 0V6M3 12a9 3 0 0 0 18 0'
 )
 const quit=$('#quit')
-let session
+let session,previous
+const drones=[]
 quit.onclick=()=>{session.abort();clearInterval(timer);lobby()}
 let ctx,muted=false,lab,index,strikes,favor,rage,deadline,last,timer,qs,ai=false
-fetch('/mode').then(r=>r.text()).then(v=>{
+const ready=fetch('/mode',{signal:AbortSignal.timeout(5000)}).then(r=>r.text()).catch(()=> 'local').then(v=>{
  ai=v==='AI'
- $('#mode').textContent=ai?'AI 채점 시 답변이 OpenAI로 전송됩니다. 오류 시 로컬 채점합니다.':'로컬 채점 · 핵심 표현과 구체성을 검사합니다.'
+ $('#mode').textContent=ai?'AI 출제·채점 시 답변이 OpenAI로 전송됩니다. 오류 시 로컬 채점합니다.':'로컬 채점 · 핵심 표현과 구체성을 검사합니다.'
 })
 $('#help').onclick=()=>dialog.showModal()
 function tone(freq,duration,volume=.1,end=30,type='sine'){
@@ -28,7 +29,7 @@ function audio(){
   ctx=new AudioContext()
   for(const f of [48,49.2,73]){
    const o=ctx.createOscillator(),g=ctx.createGain()
-   o.frequency.value=f;g.gain.value=.035;o.connect(g).connect(ctx.destination);o.start()
+   o.frequency.value=f;drones.push(g);g.gain.value=.035;o.connect(g).connect(ctx.destination);o.start()
   }
  }
  muted?ctx.suspend():ctx.resume()
@@ -39,6 +40,7 @@ function speaker(){
 sound.onclick=()=>{muted=ctx?!muted:false;audio();speaker()}
 speaker()
 function lobby(){
+ for(const g of drones)g.gain.setTargetAtTime(.035,ctx.currentTime,.3)
  quit.hidden=true
  document.body.className=''
  scene.removeAttribute('style')
@@ -50,30 +52,57 @@ function lobby(){
  <div class="warning">⚠　갑작스러운 공포 연출과 큰 소리에 주의하세요</div>`
  main.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>enter(i))
 }
-function enter(i){
+async function enter(i){
+ await ready
  session=new AbortController()
  audio();speaker();tone(110,2,.2)
- lab=i;index=strikes=favor=rage=0;qs=questions(i)
+ previous=undefined;lab=i;index=strikes=favor=rage=0;qs=questions(i)
  document.body.className='room';$('#cam').textContent='CAM 0'+(i+1)
  mood()
- main.innerHTML=`<article><small>ROOM 0${i+1}　 /　 6 QUESTIONS</small><h2>${labs[i][0]}</h2>“세 번 틀리면… 여기서 못 나가.”<p>오답과 시간 초과 합산 3회 시 탈락 · 입력 중 5초 정지 시 분노 상승</p><p>${ai?'AI 채점 · 답변이 OpenAI로 전송됩니다':'로컬 채점 · 핵심 개념과 구체성 평가'}</p><button id="back">나가기</button> <button class="primary">면접 시작</button></article>`
+ main.innerHTML=`<article><small>ROOM 0${i+1}　 /　 6 QUESTIONS</small><h2>${labs[i][0]}</h2>“세 번 틀리면… 여기서 못 나가.”<p>오답과 시간 초과 합산 3회 시 탈락 · 입력 중 5초 정지 시 분노 상승</p><p>${ai?'AI 출제·채점 · 답변이 OpenAI로 전송됩니다':'기본 문제 · 로컬 채점'}</p><button id="back">나가기</button> <button class="primary">면접 시작</button></article>`
  $('#back').onclick=lobby;$('.primary').onclick=ask
 }
 function mood(){
  const r=Math.min(100,rage)
+ const ease=(favor/100)*(1-r/100)
+ for(const g of drones)g.gain.setTargetAtTime(.035*(1-ease*.8),ctx.currentTime,.5)
  document.body.style.setProperty('--rage',r/110)
  scene.style.backgroundImage='url('+(r>=30?'angry':'room')+'.webp)'
  scene.style.transform='scale('+(1+r/170)+')'
- scene.style.filter='contrast('+(1+r/160)+') brightness('+(1-r/320)+')'
+ scene.style.filter='contrast('+(1+r/160)+') brightness('+(1-r/320+ease*.45)+') saturate('+(1-ease*.35)+')'
  if($('#anger'))$('#anger').textContent='분노 '+r+'%'
 }
 function stats(){
- return `<div class="row"><small>Q. 0${index+1} / 06</small><span>호감도 ${favor}　 <em id="anger">분노 ${rage}%</em>　 실패 ${strikes}/3</span></div>`
+ const q=qs[index]
+ const type=q.generated?(q.follow?'AI 꼬리 질문':'AI 출제'):'기본 문제'
+ return `<div class="row"><small>Q. 0${index+1} / 06 · ${stages[index]} · ${type}</small><span>호감도 ${favor}　 <em id="anger">분노 ${rage}%</em>　 실패 ${strikes}/3</span></div>`
 }
-function ask(){
+async function ask(){
  quit.hidden=false
  const q=qs[index]
- main.innerHTML=`<article>${stats()}<progress max="${q.time}" value="${q.time}"></progress><h2>${q.prompt}</h2><textarea maxlength="1200" rows="3" placeholder="답변을 입력하세요…" aria-label="답변"></textarea><footer><strong id="time">${q.time}초</strong><span id="hint">${q.personal?'구체성 40점 이상':'핵심 개념 60% 이상'}</span><button class="primary">답변 제출</button></footer></article>`
+ const {signal}=session
+ if(ai){
+  main.innerHTML='<article>면접관이 '+stages[index]+' 질문을 준비하고 있습니다…</article>'
+  try{
+   const response=await fetch('/question',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({lab,index,history:qs.slice(0,index).map(item=>item.prompt),previous}),
+    signal:AbortSignal.any([signal,AbortSignal.timeout(16000)])
+   })
+   if(!response.ok)throw Error()
+   const generated=await response.json()
+   const rules=generated.concepts.map(group=>{
+    const terms=group.map(t=>t.toLowerCase().replace(/\s/g,''))
+    return {test:s=>terms.some(term=>s.includes(term))}
+   })
+   Object.assign(q,{generated,rules,prompt:generated.prompt,reference:generated.reference,follow:!!previous})
+  }catch{
+   // Keep this stage's local question and matching rubric on generation failure.
+  }
+  if(signal.aborted)return
+ }
+ main.innerHTML=`<article>${stats()}<progress max="${q.time}" value="${q.time}"></progress><h2></h2><textarea maxlength="1200" rows="3" placeholder="답변을 입력하세요…" aria-label="답변"></textarea><footer><strong id="time">${q.time}초</strong><span id="hint">${q.personal?'구체성 40점 이상':'핵심 개념 60% 이상'}</span><button class="primary">답변 제출</button></footer></article>`
+ $('article h2').textContent=q.prompt
  const input=$('textarea')
  last=0;deadline=Date.now()+q.time*1000
  input.oninput=()=>{last=Date.now();$('#hint').textContent=''}
@@ -100,14 +129,17 @@ async function submit(){
  let score=timeout?0:grade(q,answer),source='로컬'
  if(ai&&!timeout){
   try{
-   const response=await fetch('/grade',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({index,lab,answer}),signal:AbortSignal.any([signal,AbortSignal.timeout(10500)])})
+   const response=await fetch('/grade',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({index,lab,answer,generated:q.generated}),signal:AbortSignal.any([signal,AbortSignal.timeout(16000)])})
    const result=await response.text()
    if(response.ok&&/^([0-9]{1,2}|100)$/.test(result)){score=Number(result);source='AI'}
   }catch{}
  }
  if(signal.aborted)return
- const pass=score>=(q.personal?40:60)
- if(q.personal)favor+=score/2
+ const {pass,gain,calm,follow}=reaction(q,score)
+ previous=follow&&index<5?answer:undefined
+ const reduction=Math.min(rage,calm)
+ favor+=gain
+ rage-=reduction
  if(!pass){strikes++;rage=Math.min(100,rage+30);tone(120,1,.15,24,'sawtooth')}
  else tone(380,.5,.06,190)
  mood()
@@ -118,7 +150,8 @@ async function submit(){
   tone(650,1.6,.18,22,'sawtooth');tone(125,1.5,.26,20,'square')
   setTimeout(()=>finish(false),1650);return
  }
- main.innerHTML=`<article>${stats()}<h2>${timeout?'시간 초과 … 늦었어.':(pass?'통과':'오답')+' · '+source+' '+(q.personal?'구체성 ':'일치율 ')+score+(q.personal?'점':'%')}</h2><p>${q.personal?'평가 기준':'모범 답안'}　${q.reference}</p><button class="primary">${index===5?'결과 확인':'다음 질문'}</button></article>`
+ main.innerHTML=`<article>${stats()}<h2>${timeout?'시간 초과 … 늦었어.':(pass?'통과':'오답')+' · '+source+' '+(q.personal?'구체성 ':'일치율 ')+score+(q.personal?'점':'%')}</h2><p>${q.personal?'평가 기준':'모범 답안'}　<span id="reference"></span></p>${pass?`<p>호감도 +${gain}${reduction?` · 분노 −${reduction}%p`:''}</p>`:''}<button class="primary">${index===5?'결과 확인':'다음 질문'}</button></article>`
+ $('#reference').textContent=q.reference
  $('.primary').onclick=()=>++index===6?finish(true):ask()
 }
 function finish(win){

@@ -3,6 +3,7 @@
   "framework": null,
   "outputDirectory": "public",
   "rewrites": [
+    { "source": "/question", "destination": "/api/question" },
     { "source": "/mode", "destination": "/api/mode" },
     { "source": "/grade", "destination": "/api/grade" }
   ]

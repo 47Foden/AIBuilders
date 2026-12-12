@@ -1,3 +1,4 @@
+export const stages=['자기소개','기초','핵심 개념','연구 응용','심화','연구 제안']
 export const labs=[
  ['MLSys Lab','머신러닝 시스템'],
  ['NLP&ISDS Lab','자연어 처리 · 지능형 시스템'],
@@ -95,11 +96,17 @@ export function questions(lab){
  ['마지막이다. '+labs[lab][1]+' 분야에서 어떤 연구를 하고 싶지? 실험 계획도 말해 봐.',
  '해당 분야의 구체적 문제, 데이터, 실험 방법, 비교 대상과 성능 지표를 제안한다.',
  [[/캐시|추론|gpu|메모리|시스템|llm|서빙|양자화/,/검색|언어|번역|텍스트|llm|rag|문서|대화|한국어/,/이미지|영상|비전|화질|객체|해상도|인식/,/gpu|가속|처리량|병렬|정밀도|추론/,/문화|편향|언어|대화|사용자|챗봇/,/저장|캐시|메모리|데이터|입출력/][lab],/데이터|셋|말뭉치|수집|코퍼스|coco|imagenet/,/적용|학습|구현|실험|설계|개발|활용/,/비교|기존|대조|baseline|기준/,/\d|지표|측정|정확|지연|속도|평가|오차|성능/]]
- ].map(([prompt,reference,rules],i)=>({prompt,reference,rules,personal:i===0||i===5,time:[40,50,60,75,95,120][i]}))
+ ].map(([prompt,reference,rules],i)=>({prompt,reference,rules,personal:i===0||i===5,time:[50,50,60,75,95,120][i]}))
 }
 export function grade(q,answer){
  const s=answer.toLowerCase().replace(/\s/g,'')
  if(s.length<8 || new Set(s).size<6)return 0
  const hits=q.rules.filter(r=>r.test(s)).length
  return q.personal?Math.min(100,hits*16+Math.min(20,Math.floor(s.length/3))):hits*20
+}
+
+export function reaction(q,score){
+ const pass=score>=(q.personal?40:60)
+ const gain=pass?Math.round(score*(q.personal?0.30:0.10)):0
+ return {pass,gain,calm:gain*3,follow:gain>0&&score>=80}
 }
