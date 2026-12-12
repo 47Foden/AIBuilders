@@ -1,3 +1,4 @@
+import {faculty,localPreview,backdrop} from '../public/preview.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {labs,questions,reaction} from '../public/questions.mjs'
@@ -48,4 +49,49 @@ test('follow-up generation uses prior answer and grading uses its signed rubric'
  assert.equal((await request(grade,submission)).status,400)
  assert.equal((await request(question,{...context,index:6,history:Array(6).fill('질문')})).status,400)
  assert.equal(inputs.length,2)
+})
+
+test('every lab has a faculty label and a rotating list of four technical questions',()=>{
+ assert.equal(faculty.length,labs.length)
+ for(const i of labs.keys()){
+  let previous=[]
+  for(let round=0;round<15;round++){
+   const prompts=localPreview(i,previous)
+   assert.equal(new Set(prompts).size,4)
+   for(const p of prompts){
+    assert.ok(p&&!previous.includes(p))
+    assert.doesNotMatch(p,/자기소개|지원 동기|연구하고 싶/)
+   }
+   previous=prompts
+  }
+ }
+})
+
+test('AI preview returns only technical questions and rejects repeated or personal prompts',async t=>{
+ const saved=process.env.OPENAI_API_KEY
+ process.env.OPENAI_API_KEY='test-only'
+ t.after(()=>{
+  if(saved===undefined)delete process.env.OPENAI_API_KEY
+  else process.env.OPENAI_API_KEY=saved
+ })
+ const data={basic:'GPU란?',concept:'혼합 정밀도란?',application:'가속기를 어떻게 고를까?',advanced:'통신 비용을 줄이려면?'}
+ t.mock.method(globalThis,'fetch',async (_,opts)=>{
+  const input=JSON.parse(JSON.parse(opts.body).input)
+  assert.deepEqual(input.plan.map(x=>x.level),['기초','핵심 개념','응용','심화'])
+  assert.equal(new Set(input.plan.map(x=>x.topic)).size,4)
+  return Response.json({output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(data)}]}]})
+ })
+ const body={lab:3,index:1,mode:'preview',exclude:[]}
+ const result=await request(question,body)
+ assert.deepEqual(JSON.parse(result.data),{prompts:Object.values(data)})
+ assert.equal((await request(question,{...body,exclude:[data.basic]})).status,502)
+ data.basic='자기소개해 주세요.'
+ assert.equal((await request(question,body)).status,502)
+})
+
+test('each lab uses its own two monster frames', async()=>{
+ const {access}=await import('node:fs/promises')
+ const assets=labs.flatMap((_,i)=>[backdrop(i),backdrop(i,true)])
+ assert.equal(new Set(assets).size,12)
+ for(const name of assets)await access(new URL('../public/'+name,import.meta.url))
 })

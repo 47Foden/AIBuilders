@@ -31,7 +31,7 @@ em{color:#dd211e;font-style:normal}
 .rooms span{font-size:14px;color:#b8bfbc}
 .rooms b{position:absolute;right:24px;bottom:19px;font:24px monospace;color:var(--red)}
 .warning{color:#a2aba9;margin-top:4vh;font-size:13px;letter-spacing:1px}
-.room #scene{background-image:url(room.webp);background-position:50% 30%}
+.room #scene{background-image:none;background-position:50% 30%}
 .room main{justify-content:flex-end}
 article,dialog{width:min(760px,100%);background:#060909f2;border:1px solid #625b59;border-top:2px solid #b32925;padding:26px;line-height:1.7;box-shadow:0 10px 60px #000}
 dialog{color:white;width:min(480px,94%)}
@@ -84,24 +84,22 @@ nav button{height:35px;width:35px}
 #prep{width:min(690px,94%);max-height:92svh;overscroll-behavior:contain;overflow-wrap:anywhere}
 #prep h2{margin-top:0}
 #prep-close{padding:0;width:34px;height:34px;font-size:24px;line-height:1}
-#prep-stages{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-#prep-stages button,#prep-new{font-size:14px;padding:8px 4px}
-#prep-stages [aria-pressed=true]{background:#781f1c;border-color:#df4b43}
 .prep-meta{margin-top:16px;min-height:38px;color:#f5988b;font-size:13px}
 #prep-new{padding:5px 10px}
-#prep h3{margin:6px 0 15px;font-size:19px;line-height:1.5}
-#prep-note{font-size:15px;line-height:1.55}
-#prep-guide{background:#131919;padding:10px 14px;font-size:15px;margin-top:8px}
-#prep-guide summary{cursor:pointer;color:#fec3b9}
-#prep-guide p{margin:8px 0}
-#prep-info{font-size:13px;color:#b5bfbd;margin:16px 0}
 @media(max-width:950px){
  .preview{top:7px;right:10px;font-size:12px;padding:5px 9px}
  .rooms strong{margin-top:10px}
 }
 @media(max-width:620px){
  #prep{padding:16px}
- #prep-stages{grid-template-columns:repeat(3,1fr)}
  #prep button{padding:7px 8px;font-size:14px}
- #prep-note{font-size:16px}
+}
+.rooms .faculty{font-size:13px;margin-top:6px;color:#d6d9d7}
+#prep-list{list-style:none;padding:0;margin:10px 0 24px}
+#prep-list li{display:grid;grid-template-columns:84px 1fr;gap:10px;border-top:1px solid #354040;padding:18px 0}
+#prep-list span{color:#f4988d;font-size:14px}
+#prep-new:disabled{opacity:.45;cursor:wait}
+@media(max-width:520px){
+ #prep-list li{grid-template-columns:1fr;gap:4px;padding:12px 0}
+ .rooms .faculty{font-size:12px}
 }

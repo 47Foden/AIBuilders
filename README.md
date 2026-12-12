@@ -15,18 +15,14 @@
 
 ## 예상 질문 연습
 
-면접실 카드 오른쪽 위의 **예상 질문**을 누르면 해당 연구실의 기초 질문부터 연습할 수 있습니다. 실전 제한 시간은 참고용으로만 표시됩니다. 연습 중에는 타이머, 채점, 분노와 실패 횟수가 적용되지 않습니다.
+면접실 카드 오른쪽 위의 **예상 질문**을 누르면 선택한 분야의 전공 질문 네 개를 한눈에 볼 수 있습니다. 기초, 핵심 개념, 연구 응용, 심화 순서입니다. 스스로 설명을 떠올릴 수 있도록 답변이나 힌트는 표시하지 않습니다. 자기소개와 연구 제안은 실전 면접에만 나옵니다.
 
-![MLSys Lab의 연구 응용 단계에서 KV 캐시 질문에 답하고 모범 답안과 비교하는 연습 화면](docs/screenshots/practice.jpg)
+![MLSys Lab 전공 예상 질문 네 문항](docs/screenshots/practice.jpg)
 
-1. 상단 탭에서 자기소개, 기초, 핵심 개념, 연구 응용, 심화, 연구 제안 중 원하는 단계를 고릅니다.
-2. 먼저 답변을 적은 뒤 **모범 답안 확인**을 펼쳐 빠진 개념을 확인합니다. 자기소개와 연구 제안은 **답변 준비 포인트**로 구체성을 점검합니다.
-3. AI 모드에서는 **새 질문**으로 같은 단계의 다른 문제를 요청할 수 있습니다. 메모가 있는 경우 교체 전에 확인하며, 생성에 실패하면 기존 질문과 메모를 유지합니다.
-4. 준비가 끝나면 **면접실 입장**을 눌러 같은 연구실로 이동합니다. 실전은 **면접 시작**을 누른 뒤 자기소개부터 진행합니다.
-
-연습 메모는 서버에 전송되지 않습니다. 창을 닫거나 다른 연구실로 이동해도 현재 페이지에서 연구실과 단계별로 유지되며, 페이지를 새로고침하면 사라집니다.
-
-AI 모드에서는 각 단계를 처음 열거나 새 질문을 요청할 때 실전과 동일한 출제 API를 호출하므로 별도 비용이 발생할 수 있습니다. 예상 질문과 실제 면접 문항은 달라질 수 있습니다. 키가 없거나 첫 요청에 실패하면 해당 연구실의 기본 문제와 답변 가이드가 표시됩니다.
+- **예상 질문**을 다시 열거나 **새 질문**을 누르면 네 문항을 한 번에 새로 요청합니다. 같은 페이지에서 연구실별로 직전 네 문항을 제외합니다.
+- AI 모드에서는 연구실별 소재를 무작위로 배정하고 한 번의 API 호출로 네 질문을 생성합니다. 열 때마다 비용이 발생할 수 있으며, 실전에서 같은 문제가 나온다는 보장은 없습니다.
+- 키가 없거나 생성에 실패하면 기본 문제 모음에서 난도별로 하나씩 무작위로 고릅니다. 목록 상단에서 출제 방식을 확인할 수 있습니다.
+- **면접실 입장**을 누르면 해당 연구실로 이동합니다. 실제 제한 시간과 채점은 **면접 시작**을 누른 뒤 적용됩니다.
 
 ## 플레이 방법
 
@@ -59,14 +55,29 @@ AI 면접에서는 매 문항마다 연구실, 현재 단계, 제한 시간, 앞
 
 출제에 실패하면 해당 단계에만 기본 문제를 사용하고 다음 단계에서 AI 출제를 다시 시도합니다. 화면에 **AI 출제**, **AI 꼬리 질문**, **기본 문제** 중 하나가 표시됩니다. 아래 표는 키 없이도 풀 수 있는 기본 문제의 예시입니다. 아래 연구실 이름을 누르면 각 연구실 홈페이지로 이동합니다.
 
-| 면접실 | 기초 주제 | 심화 질문 예시 |
+| 면접실 | 지도교수 | 기초 주제 | 심화 질문 예시 |
+|---|---|---|---|
+| 01 · [MLSys Lab](https://mlsys.sogang.ac.kr/home) | 문의현 교수 | 선형 회귀, 학습과 추론 | KV 캐시 메모리를 줄일 방법 두 가지와 각각의 대가는? |
+| 02 · [NLP&ISDS Lab](https://isds.sogang.ac.kr/) | 장두성 교수 | 토큰화, RAG | 검색 품질을 높이고 검색 단계만 따로 평가하려면? |
+| 03 · [Smart Vision & Media Lab](https://sites.google.com/view/csi2267svm) | 조성인 교수 | RGB 채널, 객체 탐지 | 초해상도에서 PSNR이 높아도 이미지가 흐릿해 보이는 이유는? |
+| 04 · [AISys Lab](https://aisys.sogang.ac.kr/) | 이영민 교수 | GPU 병렬 연산, 처리량과 지연 시간 | 혼합 정밀도 학습에서 수치 불안정을 줄이려면? |
+| 05 · [HAILO Lab](https://hailolab-sogang.github.io/) | 이화란 교수 | 문맥에 따른 의미, 사회적 편향 | 시각 언어 모델의 문화 이해도를 어떤 데이터와 지표로 평가할까? |
+| 06 · [DiSCoS Lab](https://discos.sogang.ac.kr/) | 김영재 교수 | 메모리와 SSD, 캐시 | 데이터가 저장된 곳으로 연산을 옮기면 어떤 장점과 한계가 있을까? |
+
+### 면접실별 괴물
+
+면접관은 모두 게임을 위해 만든 가상의 괴물입니다. 교수명은 연구실 안내용이며, 괴물의 외모나 행동은 실제 인물과 무관합니다. 각 면접실에는 평상시와 분노 상태의 이미지가 한 쌍씩 있습니다.
+
+<details>
+<summary>면접관 6종 미리 보기 · 공포 이미지 주의</summary>
+
+| MLSys | NLP&ISDS | Smart Vision & Media |
 |---|---|---|
-| 01 · [MLSys Lab](https://mlsys.sogang.ac.kr/home) | 선형 회귀, 학습과 추론 | KV 캐시 메모리를 줄일 방법 두 가지와 각각의 대가는? |
-| 02 · [NLP&ISDS Lab](https://isds.sogang.ac.kr/) | 토큰화, RAG | 검색 품질을 높이고 검색 단계만 따로 평가하려면? |
-| 03 · [Smart Vision & Media Lab](https://sites.google.com/view/csi2267svm) | RGB 채널, 객체 탐지 | 초해상도에서 PSNR이 높아도 이미지가 흐릿해 보이는 이유는? |
-| 04 · [AISys Lab](https://aisys.sogang.ac.kr/) | GPU 병렬 연산, 처리량과 지연 시간 | 혼합 정밀도 학습에서 수치 불안정을 줄이려면? |
-| 05 · [HAILO Lab](https://hailolab-sogang.github.io/) | 문맥에 따른 의미, 사회적 편향 | 시각 언어 모델의 문화 이해도를 어떤 데이터와 지표로 평가할까? |
-| 06 · [DiSCoS Lab](https://discos.sogang.ac.kr/) | 메모리와 SSD, 캐시 | 데이터가 저장된 곳으로 연산을 옮기면 어떤 장점과 한계가 있을까? |
+| ![MLSys 면접관](public/room.webp) | ![NLP 면접관](public/room-nlp.webp) | ![비전 면접관](public/room-vision.webp) |
+| **AISys** | **HAILO** | **DiSCoS** |
+| ![AISys 면접관](public/room-aisys.webp) | ![HAILO 면접관](public/room-hailo.webp) | ![DiSCoS 면접관](public/room-discos.webp) |
+
+</details>
 
 ## 채점 방식
 
@@ -111,11 +122,12 @@ AI 모드에서는 채점할 때 답변이 OpenAI에 전송되며 꼬리 질문�
 
 | 파일 | 역할 |
 |---|---|
-| [public/game.js](public/game.js) | 예상 질문 연습과 메모 관리, 화면 전환, 제한 시간, 분노와 호감도, Web Audio API 효과음, 면접 포기 시 채점 요청 취소 |
+| [public/game.js](public/game.js) | 전공 예상 질문 목록, 화면 전환, 제한 시간, 분노와 호감도, Web Audio API 효과음, 면접 포기 시 채점 요청 취소 |
+| [public/preview.js](public/preview.js) | 연구실별 교수명, 면접관 이미지 선택, 전공 예상 질문 무작위 추출 |
 | [public/questions.mjs](public/questions.mjs) | 연구실별 질문, 모범 답안, 핵심 표현과 로컬 채점 함수 |
 | [public/style.css](public/style.css) | 반응형 화면, 면접관 확대와 조명 변화, 탈락 애니메이션 |
 | [server.mjs](server.mjs) | 로컬 Node.js HTTP 서버와 정적 파일 제공 |
-| [api/question.js](api/question.js) | 단계별 난도와 연구실별 소재 선택, 이전 답변을 반영한 질문 생성 |
+| [api/question.js](api/question.js) | 전공 예상 질문 4개 생성, 실전 단계별 출제와 꼬리 질문 생성 |
 | [lib/interview.js](lib/interview.js) | OpenAI 요청, 입력 검사, 생성한 문항과 채점 기준의 서명 및 검증 |
 | [api/mode.js](api/mode.js) · [api/grade.js](api/grade.js) | 채점 모드 확인, 입력 검증과 OpenAI Responses API 호출 |
 | [vercel.json](vercel.json) | 정적 파일 디렉터리와 Vercel Functions 경로 설정 |
