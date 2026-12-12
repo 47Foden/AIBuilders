@@ -9,3 +9,7 @@ Node.js 22 이상에서 `node server.mjs` 실행 후 http://localhost:3000 접�
 선택적으로 서버의 OPENAI_API_KEY를 설정하면 GPT-4.1 mini에 답변을 보내 평가하며 비용이 발생합니다. 개인정보는 입력하지 마세요. 연결 실패 시 로컬 평가로 전환됩니다. 키를 설정한 서버는 신뢰하는 개인 환경에서만 사용하세요. 공개 서비스용 인증 및 요청 제한은 포함되지 않습니다.
 
 제목 글꼴은 East Sea Dokdo의 일부 글자입니다. 라이선스는 public/OFL.txt를 참고하세요.
+
+## AI 채점 설정
+
+저장소 루트에서 `cp -n .env.example .env`를 실행하고 `.env`의 `OPENAI_API_KEY=` 뒤에 키를 입력하세요. 서버는 `node --env-file=.env server.mjs`로 실행하세요. 키를 비워 두면 기본 로컬 채점을 사용합니다.
